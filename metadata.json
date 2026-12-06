@@ -1,0 +1,6 @@
+{
+  "name": "Tarif Enterprise",
+  "description": "Hardware shop ERP for inventory, multi-unit conversion, weighted average purchases, POS billing, dual print invoice & challan, party ledgers, and daily cashbook.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
