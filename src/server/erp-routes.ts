@@ -1,4 +1,4 @@
-import express, { Response } from 'express';
+import express, { type Response } from 'express';
 import { and, desc, eq, gte, lte, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { db } from '../db/index.ts';
@@ -14,7 +14,7 @@ import {
   sales,
   users,
 } from '../db/schema.ts';
-import { AuthRequest, requireAdmin, requireAuth } from '../middleware/auth.ts';
+import { requireAdmin, requireAuth, type AuthRequest } from '../middleware/auth.ts';
 import {
   calculateWeightedAverageCost,
   toBaseQuantity,
