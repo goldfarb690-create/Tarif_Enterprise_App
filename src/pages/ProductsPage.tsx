@@ -149,7 +149,7 @@ export function ProductsPage({ role }: { role: UserRole }) {
   }, [products, categoryFilter, search]);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="প্রোডাক্ট ও মাল্টি-ইউনিট ইনভেন্টরি"
         subtitle="রড, সিমেন্ট, টিন, পাইপ ও মোটরের স্টক, ইউনিট কনভার্সন এবং ওয়ারেন্টি তথ্য"
@@ -159,7 +159,7 @@ export function ProductsPage({ role }: { role: UserRole }) {
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-300 whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-emerald-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-300 whitespace-nowrap"
             >
               <Plus className="h-4 w-4" />
               নতুন প্রোডাক্ট যোগ করুন
@@ -169,8 +169,8 @@ export function ProductsPage({ role }: { role: UserRole }) {
       />
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 shadow-sm">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4 rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1.5 pb-0.5 sm:pb-0">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
@@ -187,14 +187,14 @@ export function ProductsPage({ role }: { role: UserRole }) {
           ))}
         </div>
 
-        <div className="relative w-full lg:w-72">
+        <div className="relative w-full lg:w-72 shrink-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="পণ্য বা ব্র্যান্ড খুঁজুন..."
-            className="w-full min-h-[42px] rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
+            className="w-full min-h-[40px] rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-base sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
           />
         </div>
       </div>
@@ -222,7 +222,7 @@ export function ProductsPage({ role }: { role: UserRole }) {
                 return (
                   <div
                     key={p.id}
-                    className={`p-4 space-y-2.5 ${
+                    className={`p-3.5 space-y-2 ${
                       isLow ? 'bg-rose-50/40' : ''
                     }`}
                   >
@@ -418,15 +418,15 @@ export function ProductsPage({ role }: { role: UserRole }) {
               </button>
             </div>
 
-            <form onSubmit={handleSave} className="p-5 sm:p-6 space-y-4">
+            <form onSubmit={handleSave} className="p-4 sm:p-6 space-y-4">
               {formError && (
                 <div className="rounded border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
                   {formError}
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="col-span-2">
                   <label className="block text-xs font-medium text-slate-700 mb-1">
                     পণ্যের নাম (Product Name) *
                   </label>
@@ -560,7 +560,7 @@ export function ProductsPage({ role }: { role: UserRole }) {
                   />
                 </div>
 
-                <div className="flex items-center gap-2 sm:pt-5">
+                <div className="col-span-2 sm:col-span-1 flex items-center gap-2 sm:pt-5">
                   <input
                     id="serialTracking"
                     type="checkbox"

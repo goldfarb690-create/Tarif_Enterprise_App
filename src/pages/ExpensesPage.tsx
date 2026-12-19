@@ -82,19 +82,19 @@ export function ExpensesPage({ role }: { role: UserRole }) {
   const totalAmount = expenses.reduce((sum, e) => sum + e.amount, 0);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="দৈনিক দোকান খরচ (Shop Expenses)"
         subtitle="নাস্তা, বিদ্যুৎ বিল, লেবার খরচ, কর্মচারী বেতন এবং দোকান পরিচালনা ব্যয়"
         theme="rose"
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         <form
           onSubmit={handleAdd}
-          className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4"
+          className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-sm space-y-3 sm:space-y-4"
         >
-          <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-3">
+          <h3 className="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-2.5">
             নতুন খরচ এন্ট্রি করুন
           </h3>
 
@@ -121,32 +121,34 @@ export function ExpensesPage({ role }: { role: UserRole }) {
             </select>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
-              টাকার পরিমাণ (৳) *
-            </label>
-            <input
-              required
-              type="number"
-              min="1"
-              step="0.01"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="0.00"
-              className="w-full min-h-[42px] rounded-lg border border-slate-200 px-3 py-2 font-mono text-sm focus:border-rose-600 focus:outline-none"
-            />
-          </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                টাকার পরিমাণ (৳) *
+              </label>
+              <input
+                required
+                type="number"
+                min="1"
+                step="0.01"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="0.00"
+                className="w-full min-h-[42px] rounded-lg border border-slate-200 px-3 py-2 font-mono text-sm focus:border-rose-600 focus:outline-none"
+              />
+            </div>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">
-              তারিখ
-            </label>
-            <input
-              type="date"
-              value={expenseDate}
-              onChange={(e) => setExpenseDate(e.target.value)}
-              className="w-full min-h-[42px] rounded-lg border border-slate-200 px-3 py-2 font-mono text-sm focus:border-rose-600 focus:outline-none"
-            />
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">
+                তারিখ
+              </label>
+              <input
+                type="date"
+                value={expenseDate}
+                onChange={(e) => setExpenseDate(e.target.value)}
+                className="w-full min-h-[42px] rounded-lg border border-slate-200 px-2.5 py-2 font-mono text-xs sm:text-sm focus:border-rose-600 focus:outline-none"
+              />
+            </div>
           </div>
 
           <div>
@@ -194,7 +196,7 @@ export function ExpensesPage({ role }: { role: UserRole }) {
                 {expenses.map((e) => (
                   <div
                     key={e.id}
-                    className="flex items-center justify-between gap-3 p-4"
+                    className="flex items-center justify-between gap-3 p-3.5"
                   >
                     <div className="min-w-0">
                       <p className="font-semibold text-sm text-slate-900">

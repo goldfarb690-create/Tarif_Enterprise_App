@@ -187,7 +187,7 @@ export function PurchasesPage() {
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="মাল ক্রয় ও স্টক ইন (Purchases)"
         subtitle="সাপ্লায়ার থেকে মাল ক্রয়, গাড়ি ভাড়া সমন্বয় এবং স্বয়ংক্রিয় Weighted Average Cost হিসাব"
@@ -235,8 +235,8 @@ export function PurchasesPage() {
           </p>
         ) : (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+              <div className="col-span-2 sm:col-span-1">
                 <label className="block text-xs font-medium text-slate-700 mb-1">
                   সাপ্লায়ার *
                 </label>
@@ -256,7 +256,7 @@ export function PurchasesPage() {
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  গাড়ি ভাড়া (Transport Cost ৳)
+                  গাড়ি ভাড়া (৳)
                 </label>
                 <input
                   type="number"
@@ -270,7 +270,7 @@ export function PurchasesPage() {
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  নগদ পরিশোধ (Paid Amount ৳)
+                  নগদ পরিশোধ (৳)
                 </label>
                 <input
                   type="number"

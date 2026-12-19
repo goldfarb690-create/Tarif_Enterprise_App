@@ -82,7 +82,7 @@ export function PartyLedgerPage() {
   const totalCredit = ledger.reduce((sum, r) => sum + r.credit, 0);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title={`পার্টি লেজার — ${party.name}`}
         subtitle={`${isCustomer ? 'কাস্টমার' : 'সাপ্লায়ার'} স্টেটমেন্ট · ${party.phone || 'ফোন নেই'}${party.address ? ` · ${party.address}` : ''}`}
@@ -90,7 +90,7 @@ export function PartyLedgerPage() {
         actions={
           <Link
             to={isCustomer ? '/customers' : '/suppliers'}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 whitespace-nowrap"
           >
             <ArrowLeft className="h-4 w-4" />
             তালিকায় ফিরে যান
@@ -98,30 +98,35 @@ export function PartyLedgerPage() {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-        <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-4 sm:p-5 shadow-sm">
-          <p className="text-xs font-medium text-amber-900">
-            বর্তমান ব্যালেন্স ({isCustomer ? 'বকেয়া' : 'দেনা'})
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
+        <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-2.5 sm:p-5 shadow-sm min-w-0">
+          <p className="text-[11px] sm:text-xs font-medium text-amber-900 truncate">
+            {isCustomer ? 'বকেয়া' : 'দেনা'}
+            <span className="hidden sm:inline"> ব্যালেন্স</span>
           </p>
-          <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-slate-900">
+          <p className="mt-1 sm:mt-1.5 font-mono tabular-nums text-xs sm:text-2xl font-bold text-slate-900 truncate">
             {formatBDT(party.currentBalance)}
           </p>
         </div>
-        <div className="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-4 sm:p-5 shadow-sm">
-          <p className="text-xs font-medium text-sky-900">মোট ডেবিট</p>
-          <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-slate-900">
+        <div className="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-2.5 sm:p-5 shadow-sm min-w-0">
+          <p className="text-[11px] sm:text-xs font-medium text-sky-900 truncate">
+            মোট ডেবিট
+          </p>
+          <p className="mt-1 sm:mt-1.5 font-mono tabular-nums text-xs sm:text-2xl font-bold text-slate-900 truncate">
             {formatBDT(totalDebit)}
           </p>
         </div>
-        <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4 sm:p-5 shadow-sm">
-          <p className="text-xs font-medium text-emerald-900">মোট ক্রেডিট</p>
-          <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-emerald-700">
+        <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-2.5 sm:p-5 shadow-sm min-w-0">
+          <p className="text-[11px] sm:text-xs font-medium text-emerald-900 truncate">
+            মোট ক্রেডিট
+          </p>
+          <p className="mt-1 sm:mt-1.5 font-mono tabular-nums text-xs sm:text-2xl font-bold text-emerald-700 truncate">
             {formatBDT(totalCredit)}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
         <form
           onSubmit={handlePayment}
           className="lg:col-span-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-4"
@@ -181,7 +186,7 @@ export function PartyLedgerPage() {
               </div>
             ) : (
               ledger.map((row) => (
-                <div key={row.id} className="p-4 space-y-1.5">
+                <div key={row.id} className="p-3.5 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-mono text-xs font-bold text-slate-900">

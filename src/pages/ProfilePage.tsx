@@ -189,7 +189,7 @@ export function ProfilePage() {
   ];
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title={isAdmin ? 'অ্যাডমিন প্রোফাইল ও নিরাপত্তা' : 'আমার প্রোফাইল'}
         subtitle={
@@ -199,22 +199,22 @@ export function ProfilePage() {
         }
         theme={isAdmin ? 'indigo' : 'teal'}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className={`w-full sm:w-auto gap-2 ${isAdmin ? 'grid grid-cols-2 sm:flex' : 'flex'}`}>
             {isAdmin && (
               <Link
                 to="/settings"
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-white/15 border border-white/20 px-4 py-2 text-xs font-semibold text-white hover:bg-white/25 transition-colors whitespace-nowrap"
+                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-white/15 border border-white/20 px-3 sm:px-4 py-2 text-xs font-semibold text-white hover:bg-white/25 transition-colors whitespace-nowrap"
               >
-                <Settings className="h-4 w-4" />
+                <Settings className="h-3.5 w-3.5 shrink-0" />
                 ওয়েবসাইট সেটিংস
               </Link>
             )}
             <button
               type="button"
               onClick={logout}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-rose-600/90 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 transition-colors whitespace-nowrap"
+              className="flex-1 sm:flex-initial inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-rose-600/90 px-3 sm:px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 transition-colors whitespace-nowrap"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-3.5 w-3.5 shrink-0" />
               লগআউট
             </button>
           </div>
@@ -222,19 +222,19 @@ export function ProfilePage() {
       />
 
       {/* Identity Overview */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="flex items-center gap-4 min-w-0">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 sm:gap-5">
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
             {firebaseUser?.photoURL ? (
               <img
                 src={firebaseUser.photoURL}
                 alt={dbUser.name}
                 referrerPolicy="no-referrer"
-                className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover border border-slate-200 shrink-0"
+                className="h-14 w-14 sm:h-20 sm:w-20 rounded-2xl object-cover border border-slate-200 shrink-0"
               />
             ) : (
-              <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-xl sm:text-2xl font-bold shrink-0">
-                {initials || <User className="h-8 w-8" />}
+              <div className="h-14 w-14 sm:h-20 sm:w-20 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-lg sm:text-2xl font-bold shrink-0">
+                {initials || <User className="h-7 w-7 sm:h-8 sm:w-8" />}
               </div>
             )}
 
@@ -284,7 +284,7 @@ export function ProfilePage() {
                 type="button"
                 disabled={sendingVerify}
                 onClick={handleResendVerification}
-                className="min-h-[40px] rounded-xl border border-amber-300 bg-amber-50 px-4 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60 whitespace-nowrap"
+                className="w-full sm:w-auto min-h-[40px] rounded-xl border border-amber-300 bg-amber-50 px-4 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60 whitespace-nowrap"
               >
                 {sendingVerify ? 'পাঠানো হচ্ছে...' : 'যাচাইকরণ ইমেইল পাঠান'}
               </button>
@@ -304,11 +304,11 @@ export function ProfilePage() {
       </div>
 
       {/* Editable Name & Security Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* Profile Info Editor */}
         <form
           onSubmit={handleSaveName}
-          className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4"
+          className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4"
         >
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <User className="h-4 w-4 text-indigo-600" />
@@ -372,7 +372,7 @@ export function ProfilePage() {
           <button
             type="submit"
             disabled={savingName}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 transition-colors"
+            className="w-full sm:w-auto inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 transition-colors"
           >
             <Save className="h-4 w-4" />
             {savingName ? 'সংরক্ষণ হচ্ছে...' : 'নাম সংরক্ষণ করুন'}
@@ -382,7 +382,7 @@ export function ProfilePage() {
         {/* Password & Security */}
         <form
           onSubmit={handlePasswordSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4"
+          className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4"
         >
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-3">
             <KeyRound className="h-4 w-4 text-teal-700" />
@@ -470,7 +470,7 @@ export function ProfilePage() {
           <button
             type="submit"
             disabled={savingPwd}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60 transition-colors"
+            className="w-full sm:w-auto inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60 transition-colors"
           >
             <KeyRound className="h-4 w-4" />
             {savingPwd
@@ -484,28 +484,28 @@ export function ProfilePage() {
 
       {/* Quick Control Shortcuts */}
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+        <div className="border-b border-slate-200 bg-slate-50 px-4 sm:px-5 py-3">
           <h3 className="text-sm font-semibold text-slate-900">
             {isAdmin ? 'অ্যাডমিন কন্ট্রোল ও শর্টকাট' : 'দ্রুত শর্টকাট'}
           </h3>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 divide-y md:divide-y-0 md:gap-px md:bg-slate-100">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-px bg-slate-100">
           {quickLinks.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.to}
                 to={item.to}
-                className="flex items-start gap-3 bg-white p-4 hover:bg-slate-50 transition-colors"
+                className="flex items-start gap-2.5 sm:gap-3 bg-white p-3 sm:p-4 hover:bg-slate-50 transition-colors min-h-[60px]"
               >
-                <div className="rounded-lg bg-indigo-50 p-2 text-indigo-600 shrink-0">
+                <div className="rounded-lg bg-indigo-50 p-1.5 sm:p-2 text-indigo-600 shrink-0">
                   <Icon className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-slate-900 truncate">
+                  <p className="text-xs sm:text-sm font-semibold text-slate-900 leading-snug line-clamp-2 sm:truncate">
                     {item.label}
                   </p>
-                  <p className="text-xs text-slate-500 mt-0.5 truncate">
+                  <p className="hidden sm:block text-xs text-slate-500 mt-0.5 truncate">
                     {item.sub}
                   </p>
                 </div>

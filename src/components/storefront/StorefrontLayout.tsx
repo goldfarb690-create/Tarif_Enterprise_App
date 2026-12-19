@@ -185,9 +185,9 @@ export function StorefrontLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 pt-14 sm:pt-16">{children}</main>
 
       <footer className="border-t border-slate-200 bg-slate-50 text-slate-600">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="space-y-3">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+            <div className="col-span-2 lg:col-span-1 space-y-2.5 sm:space-y-3">
               <p className="text-base font-bold tracking-tight text-slate-900">
                 {siteSettings.businessName}
               </p>
@@ -266,7 +266,7 @@ export function StorefrontLayout({ children }: { children: React.ReactNode }) {
               </ul>
             </div>
 
-            <div className="space-y-3">
+            <div className="col-span-2 lg:col-span-1 space-y-3">
               <p className="text-sm font-semibold text-slate-900">
                 {lang === 'bn' ? 'ওয়েবসাইটের ভাষা' : 'Language'}
               </p>

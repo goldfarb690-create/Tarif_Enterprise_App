@@ -83,13 +83,13 @@ export function HomePage() {
       </section>
 
       {/* Section 2: Featured Product Categories */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-slate-900">
               {lang === 'bn' ? 'আমাদের প্রধান পণ্যসমূহ' : 'Core Material Categories'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-xl">
+            <p className="mt-1.5 sm:mt-2 text-xs sm:text-base text-slate-600 max-w-xl">
               {lang === 'bn'
                 ? 'খুচরা ক্রেতা ও ঠিকাদারদের জন্য অনুমোদিত ব্র্যান্ডের আসল নির্মাণ সামগ্রী।'
                 : 'Authentic building materials from trusted national brands for homeowners and contractors.'}
@@ -97,7 +97,7 @@ export function HomePage() {
           </div>
           <Link
             to={dbUser ? '/products' : '/login'}
-            className="text-sm font-semibold text-slate-900 hover:text-teal-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="text-xs sm:text-sm font-semibold text-slate-900 hover:text-teal-700 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <span>
               {lang === 'bn' ? 'স্টক ও তালিকা দেখুন' : 'View stock catalog'}
@@ -106,7 +106,7 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {SHOWCASE_CATEGORIES.map((cat) => (
             <article
               key={cat.id}
@@ -120,17 +120,18 @@ export function HomePage() {
                   fallbackTitle={cat.title[lang]}
                 />
               </div>
-              <div className="flex-1 flex flex-col p-5">
-                <p className="text-xs font-medium text-slate-500">
-                  {cat.unitNote[lang]} · {cat.spec[lang]}
+              <div className="flex-1 flex flex-col p-3 sm:p-5">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">
+                  {cat.unitNote[lang]}
+                  <span className="hidden sm:inline"> · {cat.spec[lang]}</span>
                 </p>
-                <h3 className="mt-1.5 text-base font-bold text-slate-900">
+                <h3 className="mt-1 sm:mt-1.5 text-sm sm:text-base font-bold text-slate-900 leading-snug">
                   {cat.title[lang]}
                 </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed flex-1">
+                <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed flex-1 line-clamp-2 sm:line-clamp-none">
                   {cat.subtitle[lang]}
                 </p>
-                <p className="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-teal-800">
+                <p className="mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-100 text-[11px] sm:text-xs font-semibold text-teal-800 truncate">
                   {cat.brands}
                 </p>
               </div>
@@ -141,8 +142,8 @@ export function HomePage() {
 
       {/* Section 3: Trust / Operations Strip */}
       <section className="border-y border-slate-200 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-12">
             <div>
               <p className="font-mono text-xs font-semibold text-teal-700">01</p>
               <h3 className="mt-2 text-lg font-bold text-slate-900">
@@ -187,13 +188,13 @@ export function HomePage() {
       </section>
 
       {/* Section 4: Latest Blog Guides */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-10">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            <h2 className="text-xl sm:text-3xl font-bold tracking-tight text-slate-900">
               {lang === 'bn' ? 'নির্মাণ গাইড ও ব্লগ' : 'Construction Guides & Blog'}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-slate-600">
+            <p className="mt-1.5 sm:mt-2 text-xs sm:text-base text-slate-600">
               {lang === 'bn'
                 ? 'সঠিক পণ্য বাছাই, হিসাব ও সংরক্ষণের ব্যবহারিক পরামর্শ।'
                 : 'Practical buying tips, weight formulas, and maintenance guides.'}
@@ -201,14 +202,14 @@ export function HomePage() {
           </div>
           <Link
             to="/blog"
-            className="text-sm font-semibold text-slate-900 hover:text-teal-700 inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="text-xs sm:text-sm font-semibold text-slate-900 hover:text-teal-700 inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             <span>{lang === 'bn' ? 'সব লেখা পড়ুন' : 'Read all articles'}</span>
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
           {BLOG_ARTICLES.slice(0, 3).map((post) => (
             <Link
               key={post.id}

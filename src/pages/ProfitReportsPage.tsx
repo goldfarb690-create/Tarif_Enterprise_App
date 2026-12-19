@@ -66,25 +66,25 @@ export function ProfitReportsPage() {
   }, [loadProfitLoss]);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="লাভ-ক্ষতি ও স্টক ভ্যালুয়েশন রিপোর্ট"
         subtitle="পণ্যভিত্তিক মার্জিন, নিট লাভ-ক্ষতি এবং বর্তমান ইনভেন্টরির মোট ক্রয়মূল্য ও সম্ভাব্য বিক্রয়মূল্য"
         theme="indigo"
         actions={
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 w-full md:w-auto">
             <input
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="flex-1 sm:flex-initial min-h-[38px] rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-xs text-white"
+              className="w-full min-h-[38px] rounded-lg border border-white/20 bg-white/10 px-2.5 sm:px-3 py-1.5 font-mono text-xs text-white"
             />
-            <span className="text-xs text-slate-300">to</span>
+            <span className="text-xs text-slate-300">–</span>
             <input
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="flex-1 sm:flex-initial min-h-[38px] rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-xs text-white"
+              className="w-full min-h-[38px] rounded-lg border border-white/20 bg-white/10 px-2.5 sm:px-3 py-1.5 font-mono text-xs text-white"
             />
           </div>
         }
@@ -102,39 +102,43 @@ export function ProfitReportsPage() {
         </div>
       ) : (
         plData && (
-          <div className="space-y-5 sm:space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-              <div className="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-4 shadow-sm">
-                <p className="text-xs font-medium text-sky-900">
+          <div className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
+              <div className="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-3 sm:p-4 shadow-sm min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-sky-900 truncate">
                   মোট বিক্রি (Revenue)
                 </p>
-                <p className="mt-1.5 font-mono text-lg font-bold text-slate-900">
+                <p className="mt-1 font-mono tabular-nums text-sm sm:text-lg font-bold text-slate-900 truncate">
                   {formatBDT(plData.summary.totalRevenue)}
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p className="text-xs font-medium text-slate-600">
+              <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4 shadow-sm min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-slate-600 truncate">
                   ক্রয় খরচ (COGS)
                 </p>
-                <p className="mt-1.5 font-mono text-lg font-bold text-slate-700">
+                <p className="mt-1 font-mono tabular-nums text-sm sm:text-lg font-bold text-slate-700 truncate">
                   {formatBDT(plData.summary.totalCOGS)}
                 </p>
               </div>
-              <div className="rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-4 shadow-sm">
-                <p className="text-xs font-medium text-teal-900">গ্রস লাভ</p>
-                <p className="mt-1.5 font-mono text-lg font-bold text-teal-700">
+              <div className="rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-3 sm:p-4 shadow-sm min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-teal-900 truncate">
+                  গ্রস লাভ
+                </p>
+                <p className="mt-1 font-mono tabular-nums text-sm sm:text-lg font-bold text-teal-700 truncate">
                   {formatBDT(plData.summary.grossProfit)}
                 </p>
               </div>
-              <div className="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-4 shadow-sm">
-                <p className="text-xs font-medium text-rose-900">দোকান খরচ</p>
-                <p className="mt-1.5 font-mono text-lg font-bold text-rose-600">
+              <div className="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-3 sm:p-4 shadow-sm min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-rose-900 truncate">
+                  দোকান খরচ
+                </p>
+                <p className="mt-1 font-mono tabular-nums text-sm sm:text-lg font-bold text-rose-600 truncate">
                   {formatBDT(plData.summary.totalExpenses)}
                 </p>
               </div>
-              <div className="sm:col-span-2 lg:col-span-1 rounded-xl border border-indigo-800 bg-gradient-to-br from-slate-900 to-indigo-950 p-4 text-white shadow-sm">
+              <div className="col-span-2 lg:col-span-1 rounded-xl border border-indigo-800 bg-gradient-to-br from-slate-900 to-indigo-950 p-3.5 sm:p-4 text-white shadow-sm flex items-center justify-between lg:block">
                 <p className="text-xs text-indigo-200">নিট লাভ (Net Profit)</p>
-                <p className="mt-1.5 font-mono text-xl font-bold">
+                <p className="lg:mt-1.5 font-mono tabular-nums text-lg sm:text-xl font-bold">
                   {formatBDT(plData.summary.netProfit)}
                 </p>
               </div>
@@ -153,7 +157,7 @@ export function ProfitReportsPage() {
                   </div>
                 ) : (
                   plData.productBreakdown.map((item) => (
-                    <div key={item.productId} className="p-4 space-y-1.5">
+                    <div key={item.productId} className="p-3.5 space-y-1.5">
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="font-semibold text-sm text-slate-900">
@@ -251,7 +255,7 @@ export function ProfitReportsPage() {
 
               <div className="md:hidden divide-y divide-slate-100">
                 {plData.stockValuation.map((row) => (
-                  <div key={row.id} className="p-4 space-y-1.5">
+                  <div key={row.id} className="p-3.5 space-y-1.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <p className="font-semibold text-sm text-slate-900">

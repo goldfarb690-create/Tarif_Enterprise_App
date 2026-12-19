@@ -61,7 +61,7 @@ export function SalesHistoryPage() {
   );
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="সেলস হিস্ট্রি ও ইনভয়েস আর্কাইভ"
         subtitle="সকল বিক্রিত মেমো, বকেয়া স্ট্যাটাস এবং কাস্টমার ইনভয়েস ও ডেলিভারি চালান পুনরায় প্রিন্ট"
@@ -69,7 +69,7 @@ export function SalesHistoryPage() {
         actions={
           <Link
             to="/pos"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400 whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-teal-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-teal-400 whitespace-nowrap"
           >
             <Plus className="h-4 w-4" />
             নতুন বিল তৈরি করুন
@@ -77,35 +77,41 @@ export function SalesHistoryPage() {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 items-center">
-        <div className="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-4">
-          <p className="text-xs font-medium text-sky-900">
-            মোট বিল ({filtered.length})
-          </p>
-          <p className="mt-1 font-mono text-lg font-bold text-slate-900">
-            {formatBDT(totals.billed)}
-          </p>
+      <div className="flex flex-col lg:flex-row lg:items-center gap-3 sm:gap-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 flex-1">
+          <div className="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50 to-white p-2.5 sm:p-4 min-w-0">
+            <p className="text-[11px] sm:text-xs font-medium text-sky-900 truncate">
+              মোট বিল ({filtered.length})
+            </p>
+            <p className="mt-0.5 sm:mt-1 font-mono tabular-nums text-xs sm:text-lg font-bold text-slate-900 truncate">
+              {formatBDT(totals.billed)}
+            </p>
+          </div>
+          <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-2.5 sm:p-4 min-w-0">
+            <p className="text-[11px] sm:text-xs font-medium text-emerald-900 truncate">
+              মোট জমা
+            </p>
+            <p className="mt-0.5 sm:mt-1 font-mono tabular-nums text-xs sm:text-lg font-bold text-emerald-700 truncate">
+              {formatBDT(totals.paid)}
+            </p>
+          </div>
+          <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-2.5 sm:p-4 min-w-0">
+            <p className="text-[11px] sm:text-xs font-medium text-amber-900 truncate">
+              মোট বাকি
+            </p>
+            <p className="mt-0.5 sm:mt-1 font-mono tabular-nums text-xs sm:text-lg font-bold text-amber-800 truncate">
+              {formatBDT(totals.due)}
+            </p>
+          </div>
         </div>
-        <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4">
-          <p className="text-xs font-medium text-emerald-900">মোট জমা</p>
-          <p className="mt-1 font-mono text-lg font-bold text-emerald-700">
-            {formatBDT(totals.paid)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-4">
-          <p className="text-xs font-medium text-amber-900">মোট বাকি</p>
-          <p className="mt-1 font-mono text-lg font-bold text-amber-800">
-            {formatBDT(totals.due)}
-          </p>
-        </div>
-        <div className="relative sm:col-span-3 lg:col-span-1">
+        <div className="relative w-full lg:w-72 shrink-0">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ইনভয়েস নং বা ক্রেতার নাম..."
-            className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-base sm:text-sm shadow-sm focus:border-teal-600 focus:outline-none"
+            className="w-full min-h-[42px] rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-base sm:text-sm shadow-sm focus:border-teal-600 focus:outline-none"
           />
         </div>
       </div>
@@ -128,7 +134,7 @@ export function SalesHistoryPage() {
             {/* Mobile Card List */}
             <div className="md:hidden divide-y divide-slate-100">
               {filtered.map((s) => (
-                <div key={s.id} className="p-4 space-y-3">
+                <div key={s.id} className="p-3.5 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-mono text-xs font-bold text-slate-900">

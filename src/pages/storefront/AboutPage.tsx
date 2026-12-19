@@ -17,7 +17,7 @@ export function AboutPage() {
   return (
     <StorefrontLayout>
       {/* Hero / Story Intro */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-20">
         <div className="max-w-3xl">
           <p className="text-xs sm:text-sm font-semibold text-teal-700">
             {lang === 'bn'
@@ -48,8 +48,8 @@ export function AboutPage() {
 
       {/* Metrics Strip */}
       <section className="border-y border-slate-200 bg-slate-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8">
             <div>
               <p className="font-mono tabular-nums text-2xl sm:text-3xl font-bold text-slate-900">
                 {lang === 'bn' ? '৫+' : '5+'}
@@ -87,8 +87,8 @@ export function AboutPage() {
       </section>
 
       {/* Mission & Standards */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-20">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-7 sm:gap-10 lg:gap-16">
           <div>
             <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
               {lang === 'bn' ? 'আমাদের লক্ষ্য' : 'Our Mission'}
@@ -116,11 +116,11 @@ export function AboutPage() {
           <h2 className="text-lg font-bold text-slate-900">
             {lang === 'bn' ? 'যেসব ব্র্যান্ডের পণ্য আমরা সরবরাহ করি' : 'Brands We Carry'}
           </h2>
-          <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="mt-5 sm:mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
             {PARTNER_BRANDS.map((brand) => (
               <div
                 key={brand}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-center text-sm font-semibold text-slate-800"
+                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 sm:px-4 sm:py-4 text-center text-xs sm:text-sm font-semibold text-slate-800"
               >
                 {brand}
               </div>
@@ -129,14 +129,14 @@ export function AboutPage() {
         </div>
 
         {/* Bottom CTA */}
-        <div className="mt-16 rounded-2xl bg-slate-900 p-8 sm:p-10 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="mt-10 sm:mt-16 rounded-2xl bg-slate-900 p-6 sm:p-10 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-5 sm:gap-6">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold">
+            <h2 className="text-lg sm:text-2xl font-bold">
               {lang === 'bn'
                 ? 'আমাদের সাথে যুক্ত হোন'
                 : 'Ready to get started with Tarif Enterprise?'}
             </h2>
-            <p className="mt-1.5 text-sm text-slate-300 max-w-xl">
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-300 max-w-xl">
               {lang === 'bn'
                 ? 'নতুন অ্যাকাউন্ট খুলুন অথবা আপনার টিম অ্যাকাউন্ট দিয়ে লগইন করে স্টক ও বিলিং পরিচালনা করুন।'
                 : 'Create an account or sign in with your team credentials to manage orders and inventory.'}
@@ -144,7 +144,7 @@ export function AboutPage() {
           </div>
           <Link
             to={dbUser ? '/dashboard' : '/register'}
-            className="min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-500 transition-colors whitespace-nowrap shrink-0"
+            className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-500 transition-colors whitespace-nowrap shrink-0"
           >
             <span>
               {dbUser

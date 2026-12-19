@@ -94,7 +94,7 @@ export function TeamPage({ currentUserId }: { currentUserId: number }) {
   const isPending = (u: AppUser) => u.uid.startsWith('invited:');
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="টিম ও রোল অ্যাক্সেস কন্ট্রোল"
         subtitle="STAFF অ্যাকাউন্টগুলো পণ্যের ক্রয়মূল্য, পারচেজ এন্ট্রি এবং লাভ-ক্ষতির রিপোর্ট দেখতে পারবে না"

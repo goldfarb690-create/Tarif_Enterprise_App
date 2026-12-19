@@ -79,7 +79,7 @@ export function SettingsPage() {
         actions={
           <Link
             to="/"
-            className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap"
           >
             <ExternalLink className="h-4 w-4" />
             স্টোরফ্রন্ট দেখুন
@@ -100,9 +100,9 @@ export function SettingsPage() {
         </div>
       )}
 
-      <form onSubmit={handleSave} className="space-y-5">
+      <form onSubmit={handleSave} className="space-y-4 sm:space-y-5">
         {/* Section Tabs */}
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm w-fit">
+        <div className="flex w-full overflow-x-auto no-scrollbar flex-nowrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm sm:w-fit">
           {[
             { id: 'business' as const, label: 'প্রতিষ্ঠান ও যোগাযোগ', icon: Store },
             { id: 'admin' as const, label: 'অ্যাডমিন প্যানেল', icon: ShieldCheck },
@@ -116,13 +116,13 @@ export function SettingsPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex min-h-[38px] items-center gap-2 rounded-lg px-4 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
+                className={`inline-flex min-h-[38px] items-center gap-1.5 sm:gap-2 rounded-lg px-3.5 sm:px-4 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'bg-slate-900 text-white'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
                 {tab.label}
               </button>
             );
@@ -131,7 +131,7 @@ export function SettingsPage() {
 
         {/* Tab 1: Business & Contact */}
         {activeTab === 'business' && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
             <h2 className="text-base font-bold text-slate-900">
               প্রতিষ্ঠান, যোগাযোগ ও ইনভয়েস তথ্য
             </h2>
@@ -274,7 +274,7 @@ export function SettingsPage() {
 
         {/* Tab 2: Admin Panel Info */}
         {activeTab === 'admin' && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
             <h2 className="text-base font-bold text-slate-900">
               অ্যাডমিন প্যানেল ও ইনভয়েস/চালান তথ্য
             </h2>
@@ -356,7 +356,7 @@ export function SettingsPage() {
 
         {/* Tab 3: Homepage Hero */}
         {activeTab === 'hero' && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
             <h2 className="text-base font-bold text-slate-900">
               হোমপেজের হিরো ব্যানার (বাংলা ও ইংরেজি)
             </h2>
@@ -440,7 +440,7 @@ export function SettingsPage() {
 
         {/* Tab 3: About & Footer */}
         {activeTab === 'about' && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm space-y-4 sm:space-y-5">
             <h2 className="text-base font-bold text-slate-900">
               আমাদের সম্পর্কে ও ফুটার তথ্য
             </h2>
@@ -545,11 +545,11 @@ export function SettingsPage() {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5">
           <button
             type="button"
             onClick={handleResetDefaults}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
+            className="w-full sm:w-auto inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors"
           >
             <RotateCcw className="h-4 w-4" />
             ডিফল্ট লেখায় ফিরুন
@@ -558,7 +558,7 @@ export function SettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-teal-600 px-6 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60 transition-colors shadow-sm"
+            className="w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 text-sm font-semibold text-white hover:bg-teal-700 disabled:opacity-60 transition-colors shadow-sm"
           >
             <Save className="h-4 w-4" />
             {saving ? 'সংরক্ষণ হচ্ছে...' : 'পরিবর্তন সংরক্ষণ করুন'}

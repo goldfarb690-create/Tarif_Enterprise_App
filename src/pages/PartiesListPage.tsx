@@ -115,7 +115,7 @@ export function PartiesListPage({ partyType }: PartiesListPageProps) {
   );
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title={
           isCustomer
@@ -132,7 +132,7 @@ export function PartiesListPage({ partyType }: PartiesListPageProps) {
           <button
             type="button"
             onClick={() => setAddOpen(true)}
-            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap ${
+            className={`w-full sm:w-auto inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold whitespace-nowrap ${
               isCustomer
                 ? 'bg-amber-400 text-slate-950 hover:bg-amber-300'
                 : 'bg-indigo-400 text-slate-950 hover:bg-indigo-300'
@@ -144,7 +144,7 @@ export function PartiesListPage({ partyType }: PartiesListPageProps) {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-4 items-center">
         <div
           className={`rounded-xl border p-4 shadow-sm ${
             isCustomer
@@ -192,7 +192,7 @@ export function PartiesListPage({ partyType }: PartiesListPageProps) {
             {/* Mobile Card List */}
             <div className="md:hidden divide-y divide-slate-100">
               {filtered.map((p) => (
-                <div key={p.id} className="p-4 space-y-3">
+                <div key={p.id} className="p-3.5 space-y-2.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <Link

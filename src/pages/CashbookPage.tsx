@@ -53,7 +53,7 @@ export function CashbookPage() {
   }, [loadCashbook]);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="দৈনিক ক্যাশবুক (Daily Cashbook)"
         subtitle="নগদ বিক্রি + বাকি আদায় - দোকান খরচ - সাপ্লায়ার পেমেন্ট = হাতের ক্যাশ"
@@ -80,49 +80,49 @@ export function CashbookPage() {
         </div>
       ) : (
         cashbook && (
-          <div className="space-y-5 sm:space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-              <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-4 shadow-sm">
-                <p className="text-xs font-medium text-emerald-900">
+          <div className="space-y-4 sm:space-y-6">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-4">
+              <div className="rounded-xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-3 sm:p-4 shadow-sm min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-emerald-900 truncate">
                   + নগদ বিক্রি
                 </p>
-                <p className="mt-1.5 font-mono text-lg font-bold text-emerald-700">
+                <p className="mt-1 font-mono tabular-nums text-sm sm:text-lg font-bold text-emerald-700 truncate">
                   {formatBDT(cashbook.cashSales)}
                 </p>
               </div>
-              <div className="rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-4 shadow-sm">
-                <p className="text-xs font-medium text-teal-900">
+              <div className="rounded-xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-3 sm:p-4 shadow-sm min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-teal-900 truncate">
                   + বাকি আদায়
                 </p>
-                <p className="mt-1.5 font-mono text-lg font-bold text-teal-700">
+                <p className="mt-1 font-mono tabular-nums text-sm sm:text-lg font-bold text-teal-700 truncate">
                   {formatBDT(cashbook.dueCollections)}
                 </p>
               </div>
-              <div className="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-4 shadow-sm">
-                <p className="text-xs font-medium text-rose-900">
+              <div className="rounded-xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-3 sm:p-4 shadow-sm min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-rose-900 truncate">
                   - দোকান খরচ
                 </p>
-                <p className="mt-1.5 font-mono text-lg font-bold text-rose-600">
+                <p className="mt-1 font-mono tabular-nums text-sm sm:text-lg font-bold text-rose-600 truncate">
                   {formatBDT(cashbook.totalExpenses)}
                 </p>
               </div>
-              <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-4 shadow-sm">
-                <p className="text-xs font-medium text-amber-900">
+              <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-3 sm:p-4 shadow-sm min-w-0">
+                <p className="text-[11px] sm:text-xs font-medium text-amber-900 truncate">
                   - সাপ্লায়ার পেমেন্ট
                 </p>
-                <p className="mt-1.5 font-mono text-lg font-bold text-amber-700">
+                <p className="mt-1 font-mono tabular-nums text-sm sm:text-lg font-bold text-amber-700 truncate">
                   {formatBDT(cashbook.supplierPayments)}
                 </p>
               </div>
-              <div className="sm:col-span-2 lg:col-span-1 rounded-xl border border-teal-800 bg-gradient-to-br from-slate-900 to-teal-950 p-4 text-white shadow-sm">
+              <div className="col-span-2 lg:col-span-1 rounded-xl border border-teal-800 bg-gradient-to-br from-slate-900 to-teal-950 p-3.5 sm:p-4 text-white shadow-sm flex items-center justify-between lg:block">
                 <p className="text-xs text-teal-200">= হাতের ক্যাশ (Net Cash)</p>
-                <p className="mt-1.5 font-mono text-xl font-bold">
+                <p className="lg:mt-1.5 font-mono tabular-nums text-lg sm:text-xl font-bold">
                   {formatBDT(cashbook.netCash)}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
               <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                 <div className="border-b border-slate-200 bg-slate-800 px-4 sm:px-5 py-3.5 text-sm font-semibold text-white">
                   দিনের ইনভয়েসসমূহ ({cashbook.salesList.length})

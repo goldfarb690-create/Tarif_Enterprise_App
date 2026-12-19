@@ -235,7 +235,7 @@ export function PosBillingPage() {
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="নতুন বিল ও POS কাউন্টার"
         subtitle="দ্রুত পণ্য নির্বাচন, মাল্টি-ইউনিট বিলিং, পূর্বের বকেয়া সমন্বয় এবং ইনভয়েস ও চালান প্রিন্ট"
@@ -243,7 +243,7 @@ export function PosBillingPage() {
         actions={
           <Link
             to="/sales"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap"
+            className="w-full sm:w-auto inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/20 transition-colors whitespace-nowrap"
           >
             <History className="h-4 w-4" />
             সেলস হিস্ট্রি দেখুন
@@ -257,17 +257,17 @@ export function PosBillingPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 items-start">
         {/* Left: Product Selector + Cart */}
-        <div className="xl:col-span-7 space-y-5">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm space-y-3">
-            <div className="flex flex-wrap items-center gap-1.5">
+        <div className="xl:col-span-7 space-y-4 sm:space-y-5">
+          <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5 shadow-sm space-y-2.5 sm:space-y-3">
+            <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1.5 pb-0.5 sm:pb-0">
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  className={`min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     categoryFilter === cat
                       ? 'bg-indigo-600 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -285,11 +285,11 @@ export function PosBillingPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="পণ্য সার্চ করুন..."
-                className="w-full min-h-[44px] rounded-lg border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-3 text-base sm:text-sm focus:border-indigo-600 focus:bg-white focus:outline-none"
+                className="w-full min-h-[42px] rounded-lg border border-slate-200 bg-slate-50 py-2 pl-9 pr-3 text-base sm:text-sm focus:border-indigo-600 focus:bg-white focus:outline-none"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5 max-h-64 sm:max-h-72 overflow-y-auto pr-1">
               {loading ? (
                 <p className="text-xs text-slate-500 p-2">Loading...</p>
               ) : filteredProducts.length === 0 ? (
@@ -302,7 +302,7 @@ export function PosBillingPage() {
                     key={p.id}
                     type="button"
                     onClick={() => addToCart(p)}
-                    className="min-h-[56px] flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50/70 to-white p-3 sm:p-3.5 text-left hover:border-indigo-500 hover:from-indigo-50/70 transition-colors"
+                    className="min-h-[52px] flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50/70 to-white px-3 py-2.5 sm:p-3.5 text-left hover:border-indigo-500 hover:from-indigo-50/70 transition-colors"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-slate-900">
@@ -364,7 +364,7 @@ export function PosBillingPage() {
                   const exceedsStock = baseQty > row.product.currentStock;
 
                   return (
-                    <div key={row.key} className="p-4 space-y-3">
+                    <div key={row.key} className="p-3.5 sm:p-4 space-y-2.5 sm:space-y-3">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-slate-900">
@@ -522,7 +522,7 @@ export function PosBillingPage() {
           </div>
 
           {selectedCustomerId === 'walkin' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
                   ক্রেতার নাম
