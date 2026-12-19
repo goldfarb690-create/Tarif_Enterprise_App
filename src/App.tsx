@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Link,
   NavLink,
@@ -10,7 +10,9 @@ import {
 import {
   BarChart3,
   BookOpen,
+  ExternalLink,
   History,
+  Home,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -20,12 +22,17 @@ import {
   ShieldCheck,
   ShoppingCart,
   Truck,
-  UserCheck,
+  User,
   Users,
   Wallet,
   X,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { SitePrefsProvider } from './context/SitePrefsContext';
+import { HomePage } from './pages/storefront/HomePage';
+import { AboutPage } from './pages/storefront/AboutPage';
+import { BlogPage } from './pages/storefront/BlogPage';
+import { AuthPage } from './pages/AuthPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { PosBillingPage } from './pages/PosBillingPage';
 import { SalesHistoryPage } from './pages/SalesHistoryPage';
@@ -37,6 +44,7 @@ import { ExpensesPage } from './pages/ExpensesPage';
 import { CashbookPage } from './pages/CashbookPage';
 import { ProfitReportsPage } from './pages/ProfitReportsPage';
 import { TeamPage } from './pages/TeamPage';
+import { ProfilePage } from './pages/ProfilePage';
 
 interface NavItem {
   to: string;
@@ -49,7 +57,7 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   {
-    to: '/',
+    to: '/dashboard',
     label: 'ড্যাশবোর্ড',
     subLabel: 'Overview',
     icon: LayoutDashboard,
@@ -121,7 +129,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 function getPageBreadcrumb(pathname: string): string {
-  if (pathname === '/') return 'ড্যাশবোর্ড';
+  if (pathname === '/dashboard') return 'ড্যাশবোর্ড';
   if (pathname.startsWith('/pos')) return 'নতুন বিল / POS';
   if (pathname.startsWith('/sales')) return 'সেলস হিস্ট্রি';
   if (pathname.startsWith('/products')) return 'প্রোডাক্ট ও স্টক';
@@ -133,13 +141,23 @@ function getPageBreadcrumb(pathname: string): string {
   if (pathname.startsWith('/cashbook')) return 'দৈনিক ক্যাশবুক';
   if (pathname.startsWith('/reports')) return 'লাভ-ক্ষতি ও ভ্যালুয়েশন';
   if (pathname.startsWith('/team')) return 'টিম ও রোল';
+  if (pathname.startsWith('/profile')) return 'আমার প্রোফাইল';
   return 'Tarif Enterprise';
 }
 
 function ErpShell() {
-  const { dbUser, loading, authError, signInWithGoogle, logout } = useAuth();
+  const { dbUser, firebaseUser, loading, logout } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileMenuOpen]);
 
   if (loading) {
     return (
@@ -153,85 +171,7 @@ function ErpShell() {
   }
 
   if (!dbUser) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 p-4 sm:p-6">
-        <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 rounded-2xl border border-slate-700/70 bg-white shadow-2xl overflow-hidden">
-          <div className="md:col-span-7 bg-gradient-to-br from-slate-900 via-teal-950 to-teal-900 p-6 sm:p-10 text-white flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-teal-300">
-                Hardware &amp; Construction ERP
-              </p>
-              <h1 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                Tarif Enterprise
-              </h1>
-              <p className="mt-2 text-xs sm:text-sm text-slate-300">
-                রড, সিমেন্ট, টিন, পাইপ ও মোটর ব্যবসার সম্পূর্ণ হিসাব, মাল্টি-ইউনিট স্টক এবং লেজার ম্যানেজমেন্ট।
-              </p>
-
-              <div className="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
-                  <p className="font-semibold text-teal-300">মাল্টি-ইউনিট স্টক</p>
-                  <p className="mt-1 text-slate-300">
-                    TON / KG, BUNDLE / PIECE এবং FEET স্বয়ংক্রিয় কনভার্সন
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
-                  <p className="font-semibold text-sky-300">Weighted Avg Cost</p>
-                  <p className="mt-1 text-slate-300">
-                    গাড়ি ভাড়া সহ সঠিক গড় ক্রয়মূল্য ও লাভের হিসাব
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
-                  <p className="font-semibold text-amber-300">ডুয়াল A4 প্রিন্ট</p>
-                  <p className="mt-1 text-slate-300">
-                    বকেয়াসহ কাস্টমার ইনভয়েস ও দাম-ছাড়া ডেলিভারি চালান
-                  </p>
-                </div>
-                <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
-                  <p className="font-semibold text-emerald-300">দৈনিক ক্যাশবুক</p>
-                  <p className="mt-1 text-slate-300">
-                    নগদ বিক্রি, বাকি আদায়, দোকান খরচ ও হাতের ক্যাশ
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <p className="mt-6 sm:mt-8 text-xs text-slate-400">
-              Role-Based Access Control · PostgreSQL Cloud Ledger
-            </p>
-          </div>
-
-          <div className="md:col-span-5 p-6 sm:p-10 flex flex-col justify-center bg-white">
-            <div className="flex items-center gap-2 text-teal-700">
-              <UserCheck className="h-5 w-5" />
-              <span className="text-xs font-semibold uppercase tracking-wider">
-                Account Sign-In
-              </span>
-            </div>
-            <h2 className="mt-2 text-lg sm:text-xl font-bold text-slate-900">
-              ড্যাশবোর্ডে প্রবেশ করুন
-            </h2>
-            <p className="mt-1.5 text-sm text-slate-600">
-              আপনার অনুমোদিত Google অ্যাকাউন্ট দিয়ে লগইন করুন।
-            </p>
-
-            {authError && (
-              <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
-                {authError}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={signInWithGoogle}
-              className="mt-6 w-full min-h-[46px] rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800 shadow-sm transition-colors"
-            >
-              Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return <Navigate to="/login" replace />;
   }
 
   const visibleNav = NAV_ITEMS.filter(
@@ -245,7 +185,7 @@ function ErpShell() {
       <aside className="no-print hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-slate-900 text-slate-100 border-r border-slate-800">
         <div className="flex h-16 items-center justify-between border-b border-slate-800 px-5 bg-slate-950/60">
           <Link
-            to="/"
+            to="/dashboard"
             className="text-base font-bold tracking-tight text-white whitespace-nowrap"
           >
             Tarif Enterprise
@@ -297,16 +237,29 @@ function ErpShell() {
           })}
         </nav>
 
+        <div className="px-3 pb-2">
+          <Link
+            to="/"
+            className="w-full flex items-center gap-2.5 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800 hover:text-white transition-colors"
+          >
+            <ExternalLink className="h-3.5 w-3.5 text-teal-400 shrink-0" />
+            <span>স্টোরফ্রন্ট দেখুন</span>
+          </Link>
+        </div>
+
         <div className="border-t border-slate-800 bg-slate-950/40 p-4">
           <div className="flex items-center justify-between gap-2">
-            <div className="min-w-0">
+            <Link
+              to="/profile"
+              className="min-w-0 flex-1 rounded-lg p-1 -m-1 hover:bg-slate-800/70 transition-colors"
+            >
               <p className="truncate text-xs font-semibold text-white">
                 {dbUser.name}
               </p>
               <p className="truncate text-[11px] text-slate-400">
                 {dbUser.email}
               </p>
-            </div>
+            </Link>
             <button
               type="button"
               onClick={logout}
@@ -319,14 +272,14 @@ function ErpShell() {
         </div>
       </aside>
 
-      {/* Mobile Slide-Over Drawer */}
+      {/* Right-Side Mobile Slide-Over Drawer */}
       {mobileMenuOpen && (
-        <div className="no-print fixed inset-0 z-50 flex lg:hidden">
+        <div className="no-print fixed inset-0 z-50 flex justify-end lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
+            className="drawer-backdrop-fade fixed inset-0 bg-slate-950/60 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-slate-900 text-white border-r border-slate-800 h-full">
+          <aside className="drawer-slide-right relative z-10 flex w-72 max-w-[85vw] flex-col bg-slate-900 text-white border-l border-slate-800 h-full shadow-2xl">
             <div className="flex h-14 items-center justify-between border-b border-slate-800 px-4 bg-slate-950/60">
               <div>
                 <span className="text-base font-bold text-white block leading-tight">
@@ -370,6 +323,17 @@ function ErpShell() {
               })}
             </nav>
 
+            <div className="px-3 pb-2">
+              <Link
+                to="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full min-h-[42px] flex items-center gap-2.5 rounded-xl border border-slate-700/80 bg-slate-800/60 px-3 py-2 text-xs font-medium text-slate-200 hover:bg-slate-800"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-teal-400 shrink-0" />
+                <span>স্টোরফ্রন্ট দেখুন</span>
+              </Link>
+            </div>
+
             <div className="border-t border-slate-800 bg-slate-950/50 p-4 flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-white truncate">
@@ -394,28 +358,18 @@ function ErpShell() {
 
       {/* Main Content Viewport */}
       <div className="flex-1 flex flex-col lg:pl-64 min-w-0">
-        <header className="no-print sticky top-0 z-30 flex h-14 sm:h-16 items-center justify-between gap-3 sm:gap-8 border-b border-slate-200/90 bg-white/95 backdrop-blur px-3 sm:px-6 shadow-xs">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden shrink-0"
-              aria-label="Open menu"
+        <header className="no-print fixed top-0 left-0 right-0 lg:left-64 z-30 flex h-14 sm:h-16 items-center justify-between gap-3 sm:gap-8 border-b border-slate-200/90 bg-white/95 backdrop-blur px-3 sm:px-6 shadow-xs">
+          <div className="flex items-center gap-2 text-sm min-w-0">
+            <Link
+              to="/dashboard"
+              className="text-slate-400 hover:text-slate-700 hidden sm:inline whitespace-nowrap"
             >
-              <Menu className="h-5 w-5" />
-            </button>
-            <div className="flex items-center gap-2 text-sm min-w-0">
-              <Link
-                to="/"
-                className="text-slate-400 hover:text-slate-700 hidden sm:inline whitespace-nowrap"
-              >
-                Tarif Enterprise
-              </Link>
-              <span className="text-slate-300 hidden sm:inline">/</span>
-              <span className="font-semibold text-slate-900 truncate max-w-[160px] sm:max-w-none">
-                {currentBreadcrumb}
-              </span>
-            </div>
+              Tarif Enterprise
+            </Link>
+            <span className="text-slate-300 hidden sm:inline">/</span>
+            <span className="font-semibold text-slate-900 truncate max-w-[190px] sm:max-w-none">
+              {currentBreadcrumb}
+            </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -429,12 +383,20 @@ function ErpShell() {
                 <span className="hidden sm:inline">/ POS</span>
               </Link>
             )}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 lg:hidden shrink-0"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
           </div>
         </header>
 
-        <main className="flex-1 p-3 sm:p-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 mt-14 sm:mt-16 pb-24 lg:pb-6 p-3 sm:p-6 max-w-7xl w-full mx-auto">
           <Routes>
-            <Route path="/" element={<DashboardPage role={dbUser.role} />} />
+            <Route path="/dashboard" element={<DashboardPage role={dbUser.role} />} />
             <Route path="/pos" element={<PosBillingPage />} />
             <Route path="/sales" element={<SalesHistoryPage />} />
             <Route
@@ -447,7 +409,7 @@ function ErpShell() {
                 dbUser.role === 'ADMIN' ? (
                   <PurchasesPage />
                 ) : (
-                  <Navigate to="/" replace />
+                  <Navigate to="/dashboard" replace />
                 )
               }
             />
@@ -471,7 +433,7 @@ function ErpShell() {
                 dbUser.role === 'ADMIN' ? (
                   <ProfitReportsPage />
                 ) : (
-                  <Navigate to="/" replace />
+                  <Navigate to="/dashboard" replace />
                 )
               }
             />
@@ -481,13 +443,113 @@ function ErpShell() {
                 dbUser.role === 'ADMIN' ? (
                   <TeamPage currentUserId={dbUser.id} />
                 ) : (
-                  <Navigate to="/" replace />
+                  <Navigate to="/dashboard" replace />
                 )
               }
             />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </main>
+
+        {/* Mobile Fixed Bottom Navigation Bar (active page marked with circle) */}
+        <nav
+          aria-label="Mobile quick navigation"
+          className="no-print fixed bottom-0 inset-x-0 z-30 lg:hidden border-t border-slate-200/90 bg-white/95 backdrop-blur shadow-[0_-4px_20px_rgba(15,23,42,0.06)]"
+        >
+          <div className="grid grid-cols-5 items-end h-[58px] max-w-lg mx-auto px-1">
+            {[
+              { to: '/products', label: 'স্টক', icon: Package, end: false },
+              { to: '/pos', label: 'নতুন বিল', icon: ShoppingCart, end: false },
+              { to: '/dashboard', label: 'ড্যাশবোর্ড', icon: Home, end: true },
+              { to: '/customers', label: 'কাস্টমার', icon: Users, end: false },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className="flex flex-col items-center justify-end h-full pb-1.5 group"
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span
+                        className={`flex items-center justify-center rounded-full transition-transform duration-150 group-active:scale-95 ${
+                          isActive
+                            ? '-mt-6 h-12 w-12 bg-indigo-600 text-white shadow-lg ring-4 ring-white'
+                            : 'h-7 w-7 text-slate-500 group-hover:text-slate-900'
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span
+                        className={`mt-0.5 text-[11px] leading-none truncate ${
+                          isActive
+                            ? 'font-semibold text-indigo-600'
+                            : 'font-medium text-slate-500'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+
+            <NavLink
+              to="/profile"
+              className="flex flex-col items-center justify-end h-full pb-1.5 group"
+            >
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`flex items-center justify-center rounded-full transition-transform duration-150 group-active:scale-95 ${
+                      isActive
+                        ? '-mt-6 h-12 w-12 bg-indigo-600 text-white shadow-lg ring-4 ring-white p-0.5'
+                        : 'h-7 w-7'
+                    }`}
+                  >
+                    {firebaseUser?.photoURL ? (
+                      <img
+                        src={firebaseUser.photoURL}
+                        alt={dbUser.name}
+                        referrerPolicy="no-referrer"
+                        className={`rounded-full object-cover ${
+                          isActive
+                            ? 'h-full w-full ring-2 ring-white'
+                            : 'h-6 w-6 ring-1 ring-slate-300'
+                        }`}
+                      />
+                    ) : (
+                      <span
+                        className={`flex items-center justify-center rounded-full font-bold ${
+                          isActive
+                            ? 'h-full w-full bg-indigo-600 text-white text-sm'
+                            : 'h-6 w-6 bg-slate-200 text-slate-700 text-[10px]'
+                        }`}
+                      >
+                        {(dbUser.name || 'U').trim().charAt(0).toUpperCase() || (
+                          <User className="h-3.5 w-3.5" />
+                        )}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className={`mt-0.5 text-[11px] leading-none truncate ${
+                      isActive
+                        ? 'font-semibold text-indigo-600'
+                        : 'font-medium text-slate-500'
+                    }`}
+                  >
+                    প্রোফাইল
+                  </span>
+                </>
+              )}
+            </NavLink>
+          </div>
+        </nav>
       </div>
     </div>
   );
@@ -495,8 +557,17 @@ function ErpShell() {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <ErpShell />
-    </AuthProvider>
+    <SitePrefsProvider>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/login" element={<AuthPage mode="login" />} />
+          <Route path="/register" element={<AuthPage mode="register" />} />
+          <Route path="/*" element={<ErpShell />} />
+        </Routes>
+      </AuthProvider>
+    </SitePrefsProvider>
   );
 }

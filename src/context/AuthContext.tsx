@@ -7,25 +7,68 @@ import React, {
 } from 'react';
 import {
   User,
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile,
 } from 'firebase/auth';
 import { auth, googleAuthProvider } from '../lib/firebase';
 import { apiFetch } from '../lib/api';
 import { AppUser } from '../types/erp';
+
+export interface RegisterPayload {
+  name: string;
+  phone: string;
+  email: string;
+  address?: string;
+  password: string;
+}
 
 interface AuthContextValue {
   firebaseUser: User | null;
   dbUser: AppUser | null;
   loading: boolean;
   authError: string | null;
-  signInWithGoogle: () => Promise<void>;
+  clearAuthError: () => void;
+  signInWithGoogle: () => Promise<boolean>;
+  signInWithEmail: (email: string, password: string) => Promise<boolean>;
+  registerWithEmail: (payload: RegisterPayload) => Promise<boolean>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function formatAuthError(err: unknown): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code: unknown }).code)
+      : '';
+
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'ইমেইল অথবা পাসওয়ার্ড সঠিক নয়। অনুগ্রহ করে আবার চেষ্টা করুন।';
+    case 'auth/email-already-in-use':
+      return 'এই ইমেইল ঠিকানা দিয়ে ইতিমধ্যেই একটি অ্যাকাউন্ট খোলা আছে।';
+    case 'auth/weak-password':
+      return 'পাসওয়ার্ডটি কমপক্ষে ৬ অক্ষরের হতে হবে।';
+    case 'auth/invalid-email':
+      return 'সঠিক ইমেইল ঠিকানা লিখুন।';
+    case 'auth/popup-closed-by-user':
+      return 'Google সাইন-ইন উইন্ডোটি বন্ধ করা হয়েছে।';
+    case 'auth/operation-not-allowed':
+      return 'Firebase-এ Email/Password লগইন চালু করা হয়নি। Console থেকে এটি চালু করুন অথবা Google দিয়ে লগইন করুন।';
+    case 'auth/too-many-requests':
+      return 'অনেকবার ভুল চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+    default:
+      return err instanceof Error ? err.message : 'Authentication failed.';
+  }
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -67,14 +110,57 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsub();
   }, [syncProfile]);
 
-  const signInWithGoogle = async () => {
+  const clearAuthError = () => setAuthError(null);
+
+  const signInWithGoogle = async (): Promise<boolean> => {
     try {
       setAuthError(null);
       await signInWithPopup(auth, googleAuthProvider);
+      return true;
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'Google sign-in failed.'
+      setAuthError(formatAuthError(err));
+      return false;
+    }
+  };
+
+  const signInWithEmail = async (
+    email: string,
+    password: string
+  ): Promise<boolean> => {
+    try {
+      setAuthError(null);
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      return true;
+    } catch (err) {
+      setAuthError(formatAuthError(err));
+      return false;
+    }
+  };
+
+  const registerWithEmail = async ({
+    name,
+    email,
+    password,
+  }: RegisterPayload): Promise<boolean> => {
+    try {
+      setAuthError(null);
+      const cred = await createUserWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
       );
+      if (name.trim()) {
+        await updateProfile(cred.user, { displayName: name.trim() });
+      }
+      await cred.user.getIdToken(true);
+      await syncProfile(cred.user);
+      sendEmailVerification(cred.user).catch(() => {
+        // Non-blocking verification email dispatch
+      });
+      return true;
+    } catch (err) {
+      setAuthError(formatAuthError(err));
+      return false;
     }
   };
 
@@ -94,7 +180,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         dbUser,
         loading,
         authError,
+        clearAuthError,
         signInWithGoogle,
+        signInWithEmail,
+        registerWithEmail,
         logout,
         refreshProfile,
       }}
