@@ -4,6 +4,8 @@ import express, {
   type Response,
 } from 'express';
 import { erpRouter } from './erp-routes.ts';
+import { readSiteSettings } from './site-settings.ts';
+import { DEFAULT_SITE_SETTINGS } from '../types/site-settings.ts';
 
 export function createApiApp() {
   const app = express();
@@ -12,6 +14,17 @@ export function createApiApp() {
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', service: 'Tarif Enterprise ERP' });
+  });
+
+  // Public storefront settings (read-only)
+  app.get('/api/settings', async (_req, res) => {
+    try {
+      const settings = await readSiteSettings();
+      res.json({ settings });
+    } catch (err) {
+      console.error('Failed to load site settings:', err);
+      res.json({ settings: DEFAULT_SITE_SETTINGS });
+    }
   });
 
   app.use('/api', erpRouter);

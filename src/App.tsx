@@ -19,6 +19,7 @@ import {
   Package,
   PackageCheck,
   Receipt,
+  Settings,
   ShieldCheck,
   ShoppingCart,
   Truck,
@@ -45,6 +46,8 @@ import { CashbookPage } from './pages/CashbookPage';
 import { ProfitReportsPage } from './pages/ProfitReportsPage';
 import { TeamPage } from './pages/TeamPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { SettingsPage } from './pages/SettingsPage';
+import { SetPasswordModal } from './components/auth/SetPasswordModal';
 
 interface NavItem {
   to: string;
@@ -126,6 +129,19 @@ const NAV_ITEMS: NavItem[] = [
     icon: ShieldCheck,
     adminOnly: true,
   },
+  {
+    to: '/settings',
+    label: 'ওয়েবসাইট সেটিংস',
+    subLabel: 'Site & Contact Info',
+    icon: Settings,
+    adminOnly: true,
+  },
+  {
+    to: '/profile',
+    label: 'অ্যাডমিন প্রোফাইল',
+    subLabel: 'Account & Security',
+    icon: User,
+  },
 ];
 
 function getPageBreadcrumb(pathname: string): string {
@@ -141,7 +157,8 @@ function getPageBreadcrumb(pathname: string): string {
   if (pathname.startsWith('/cashbook')) return 'দৈনিক ক্যাশবুক';
   if (pathname.startsWith('/reports')) return 'লাভ-ক্ষতি ও ভ্যালুয়েশন';
   if (pathname.startsWith('/team')) return 'টিম ও রোল';
-  if (pathname.startsWith('/profile')) return 'আমার প্রোফাইল';
+  if (pathname.startsWith('/settings')) return 'ওয়েবসাইট সেটিংস';
+  if (pathname.startsWith('/profile')) return 'অ্যাডমিন প্রোফাইল';
   return 'Tarif Enterprise';
 }
 
@@ -247,7 +264,7 @@ function ErpShell() {
           </Link>
         </div>
 
-        <div className="border-t border-slate-800 bg-slate-950/40 p-4">
+        <div className="shrink-0 border-t border-slate-800 bg-slate-950/40 px-4 py-3">
           <div className="flex items-center justify-between gap-2">
             <Link
               to="/profile"
@@ -264,7 +281,7 @@ function ErpShell() {
               type="button"
               onClick={logout}
               title="Sign Out"
-              className="rounded-lg border border-slate-700 bg-slate-800 p-2 text-slate-300 hover:bg-slate-700 hover:text-white"
+              className="rounded-lg border border-slate-700 bg-slate-800 p-2 text-slate-300 hover:bg-slate-700 hover:text-white shrink-0"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -394,7 +411,7 @@ function ErpShell() {
           </div>
         </header>
 
-        <main className="flex-1 mt-14 sm:mt-16 pb-24 lg:pb-6 p-3 sm:p-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 mt-14 sm:mt-16 pb-24 lg:pb-8 p-3 sm:p-5 lg:p-6 xl:p-8 w-full">
           <Routes>
             <Route path="/dashboard" element={<DashboardPage role={dbUser.role} />} />
             <Route path="/pos" element={<PosBillingPage />} />
@@ -447,10 +464,22 @@ function ErpShell() {
                 )
               }
             />
+            <Route
+              path="/settings"
+              element={
+                dbUser.role === 'ADMIN' ? (
+                  <SettingsPage />
+                ) : (
+                  <Navigate to="/dashboard" replace />
+                )
+              }
+            />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </main>
+
+        <SetPasswordModal />
 
         {/* Mobile Fixed Bottom Navigation Bar (active page marked with circle) */}
         <nav

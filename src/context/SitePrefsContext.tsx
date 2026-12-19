@@ -1,10 +1,23 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
+import {
+  DEFAULT_SITE_SETTINGS,
+  type SiteSettings,
+} from '../types/site-settings';
 
 export type SiteLang = 'bn' | 'en';
 
 interface SitePrefsValue {
   lang: SiteLang;
   setLang: (lang: SiteLang) => void;
+  siteSettings: SiteSettings;
+  setSiteSettings: (next: SiteSettings) => void;
+  refreshSiteSettings: () => Promise<void>;
 }
 
 const SitePrefsContext = createContext<SitePrefsValue | null>(null);
@@ -21,6 +34,28 @@ export function SitePrefsProvider({ children }: { children: React.ReactNode }) {
     }
   });
 
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(
+    DEFAULT_SITE_SETTINGS
+  );
+
+  const refreshSiteSettings = useCallback(async () => {
+    try {
+      const res = await fetch('/api/settings');
+      if (!res.ok) return;
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return;
+      const data = (await res.json()) as { settings?: Partial<SiteSettings> };
+      if (data?.settings) {
+        setSiteSettings({
+          ...DEFAULT_SITE_SETTINGS,
+          ...data.settings,
+        });
+      }
+    } catch {
+      // Keep default settings if endpoint is temporarily unavailable
+    }
+  }, []);
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, lang);
@@ -29,10 +64,22 @@ export function SitePrefsProvider({ children }: { children: React.ReactNode }) {
     }
   }, [lang]);
 
+  useEffect(() => {
+    refreshSiteSettings();
+  }, [refreshSiteSettings]);
+
   const setLang = (next: SiteLang) => setLangState(next);
 
   return (
-    <SitePrefsContext.Provider value={{ lang, setLang }}>
+    <SitePrefsContext.Provider
+      value={{
+        lang,
+        setLang,
+        siteSettings,
+        setSiteSettings,
+        refreshSiteSettings,
+      }}
+    >
       {children}
     </SitePrefsContext.Provider>
   );

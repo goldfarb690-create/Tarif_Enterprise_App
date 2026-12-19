@@ -19,6 +19,10 @@ import {
   calculateWeightedAverageCost,
   toBaseQuantity,
 } from '../lib/unit-converter.ts';
+import {
+  saveSiteSettings,
+  siteSettingsSchema,
+} from './site-settings.ts';
 
 export const erpRouter = express.Router();
 
@@ -132,6 +136,58 @@ function getTodayRange() {
 // 1. Current user & Team RBAC
 erpRouter.get('/me', (req: AuthRequest, res) => {
   res.json({ user: req.dbUser });
+});
+
+erpRouter.put('/me', async (req: AuthRequest, res) => {
+  try {
+    if (!req.dbUser) {
+      return res.status(401).json({ error: 'Unauthorized' });
+    }
+    const parsed = z
+      .object({
+        name: z.string().trim().min(1, 'Name is required').max(120),
+      })
+      .safeParse(req.body);
+
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: parsed.error.issues[0]?.message || 'Invalid profile name.',
+      });
+    }
+
+    const [updated] = await db
+      .update(users)
+      .set({ name: parsed.data.name })
+      .where(eq(users.id, req.dbUser.id))
+      .returning({
+        id: users.id,
+        uid: users.uid,
+        name: users.name,
+        email: users.email,
+        role: users.role,
+        createdAt: users.createdAt,
+      });
+
+    res.json({ user: updated });
+  } catch (err) {
+    handleServerError(res, err, 'Failed to update profile.');
+  }
+});
+
+// Admin-only Website & Storefront Settings
+erpRouter.put('/settings', requireAdmin, async (req: AuthRequest, res) => {
+  try {
+    const parsed = siteSettingsSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({
+        error: parsed.error.issues[0]?.message || 'Invalid website settings.',
+      });
+    }
+    const saved = await saveSiteSettings(parsed.data);
+    res.json({ settings: saved });
+  } catch (err) {
+    handleServerError(res, err, 'Failed to save website settings.');
+  }
 });
 
 erpRouter.get('/users', requireAdmin, async (_req: AuthRequest, res) => {

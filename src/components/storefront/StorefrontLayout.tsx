@@ -6,7 +6,7 @@ import { useSitePrefs } from '../../context/SitePrefsContext';
 
 export function StorefrontLayout({ children }: { children: React.ReactNode }) {
   const { dbUser } = useAuth();
-  const { lang, setLang } = useSitePrefs();
+  const { lang, setLang, siteSettings } = useSitePrefs();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export function StorefrontLayout({ children }: { children: React.ReactNode }) {
             to="/"
             className="text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
           >
-            Tarif Enterprise
+            {siteSettings.businessName}
           </Link>
 
           <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
@@ -94,7 +94,7 @@ export function StorefrontLayout({ children }: { children: React.ReactNode }) {
           <aside className="drawer-slide-right relative z-10 flex h-full w-72 max-w-[85vw] flex-col border-l border-slate-200 bg-white shadow-2xl">
             <div className="flex h-14 items-center justify-between border-b border-slate-200 px-4">
               <span className="text-base font-bold tracking-tight text-slate-900">
-                Tarif Enterprise
+                {siteSettings.businessName}
               </span>
               <button
                 type="button"
@@ -189,13 +189,33 @@ export function StorefrontLayout({ children }: { children: React.ReactNode }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="space-y-3">
               <p className="text-base font-bold tracking-tight text-slate-900">
-                Tarif Enterprise
+                {siteSettings.businessName}
               </p>
               <p className="text-sm leading-relaxed text-slate-600 max-w-xs">
-                {lang === 'bn'
-                  ? 'রড, সিমেন্ট, ঢেউটিন, পাইপ ও পানির পাম্প মোটরের নির্ভরযোগ্য পাইকারি ও খুচরা সরবরাহকারী।'
-                  : 'Reliable wholesale and retail supplier of TMT steel, cement, corrugated tin, pipes, and water pumps.'}
+                {lang === 'bn' ? siteSettings.taglineBn : siteSettings.taglineEn}
               </p>
+              {(siteSettings.phone || siteSettings.email || siteSettings.addressBn || siteSettings.addressEn) && (
+                <div className="pt-1 space-y-1 text-xs text-slate-600">
+                  {siteSettings.phone && (
+                    <p className="font-mono">
+                      {lang === 'bn' ? 'ফোন: ' : 'Phone: '}
+                      {siteSettings.phone}
+                    </p>
+                  )}
+                  {siteSettings.email && (
+                    <p className="font-mono">{siteSettings.email}</p>
+                  )}
+                  {(lang === 'bn'
+                    ? siteSettings.addressBn
+                    : siteSettings.addressEn) && (
+                    <p>
+                      {lang === 'bn'
+                        ? siteSettings.addressBn
+                        : siteSettings.addressEn}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
 
             <div>
@@ -275,22 +295,20 @@ export function StorefrontLayout({ children }: { children: React.ReactNode }) {
                 </button>
               </div>
               <p className="text-xs text-slate-500">
-                {lang === 'bn'
-                  ? 'খোলা থাকে: শনি – বৃহস্পতি, সকাল ৮টা – রাত ৮টা'
-                  : 'Open: Sat – Thu, 8:00 AM – 8:00 PM'}
+                {lang === 'bn' ? siteSettings.hoursBn : siteSettings.hoursEn}
               </p>
             </div>
           </div>
 
           <div className="mt-8 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500">
             <p>
-              © {new Date().getFullYear()} Tarif Enterprise.{' '}
+              © {new Date().getFullYear()} {siteSettings.businessName}.{' '}
               {lang === 'bn' ? 'সর্বস্বত্ব সংরক্ষিত।' : 'All rights reserved.'}
             </p>
             <p>
               {lang === 'bn'
-                ? 'রড · সিমেন্ট · টিন · পাইপ · মোটর'
-                : 'Steel · Cement · Tin · Pipes · Motors'}
+                ? siteSettings.footerNoteBn
+                : siteSettings.footerNoteEn}
             </p>
           </div>
         </div>

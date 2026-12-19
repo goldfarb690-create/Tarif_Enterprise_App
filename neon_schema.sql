@@ -127,3 +127,9 @@ CREATE TABLE IF NOT EXISTS expenses (
   expense_date TIMESTAMP NOT NULL DEFAULT NOW(),
   user_id INTEGER REFERENCES users(id)
 );
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  id INTEGER PRIMARY KEY,
+  settings_json TEXT NOT NULL,
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);

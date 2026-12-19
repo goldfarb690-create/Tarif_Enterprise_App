@@ -12,7 +12,7 @@ import { useSitePrefs } from '../../context/SitePrefsContext';
 import { useAuth } from '../../context/AuthContext';
 
 export function HomePage() {
-  const { lang } = useSitePrefs();
+  const { lang, siteSettings } = useSitePrefs();
   const { dbUser } = useAuth();
 
   return (
@@ -33,18 +33,18 @@ export function HomePage() {
           <div className="max-w-2xl">
             <p className="text-xs sm:text-sm font-semibold text-teal-300 tracking-wide">
               {lang === 'bn'
-                ? 'নির্মাণ সামগ্রী ও হার্ডওয়্যার সরবরাহকারী'
-                : 'Construction Materials & Hardware Supply'}
+                ? siteSettings.heroEyebrowBn
+                : siteSettings.heroEyebrowEn}
             </p>
             <h1 className="mt-3 text-2xl sm:text-5xl font-bold tracking-tight text-white leading-[1.2] sm:leading-[1.15] [text-wrap:balance]">
               {lang === 'bn'
-                ? 'মানসম্মত রড, সিমেন্ট ও হার্ডওয়্যার — এক বিশ্বস্ত ঠিকানায়'
-                : 'Quality Steel, Cement & Hardware — Delivered With Precision'}
+                ? siteSettings.heroTitleBn
+                : siteSettings.heroTitleEn}
             </h1>
             <p className="mt-4 text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
               {lang === 'bn'
-                ? 'বাড়ি, দোকান ও বড় নির্মাণ প্রকল্পের জন্য সঠিক ওজনের টিএমটি রড, ফ্রেশ সিমেন্ট, ঢেউটিন, পাইপ ও ওয়ারেন্টিযুক্ত পানির পাম্প সরাসরি ডিপো থেকে সরবরাহ।'
-                : 'Accurately weighed TMT steel, dry-stored cement, corrugated roofing sheets, pipes, and warranty-tracked water pumps supplied directly from our depot.'}
+                ? siteSettings.heroSubtitleBn
+                : siteSettings.heroSubtitleEn}
             </p>
 
             <div className="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">

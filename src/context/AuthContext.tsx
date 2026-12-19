@@ -6,13 +6,16 @@ import React, {
   useState,
 } from 'react';
 import {
+  EmailAuthProvider,
   User,
   createUserWithEmailAndPassword,
+  linkWithCredential,
   onAuthStateChanged,
   sendEmailVerification,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updatePassword,
   updateProfile,
 } from 'firebase/auth';
 import { auth, googleAuthProvider } from '../lib/firebase';
@@ -32,10 +35,15 @@ interface AuthContextValue {
   dbUser: AppUser | null;
   loading: boolean;
   authError: string | null;
+  hasPasswordProvider: boolean;
   clearAuthError: () => void;
   signInWithGoogle: () => Promise<boolean>;
   signInWithEmail: (email: string, password: string) => Promise<boolean>;
   registerWithEmail: (payload: RegisterPayload) => Promise<boolean>;
+  setAccountPassword: (password: string) => Promise<void>;
+  changeAccountPassword: (newPassword: string) => Promise<void>;
+  updateDisplayName: (name: string) => Promise<void>;
+  resendVerificationEmail: () => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -67,6 +75,12 @@ function formatAuthError(err: unknown): string {
       return 'Firebase-এ Email/Password লগইন চালু করা হয়নি। Console থেকে এটি চালু করুন অথবা Google দিয়ে লগইন করুন।';
     case 'auth/too-many-requests':
       return 'অনেকবার ভুল চেষ্টা করা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।';
+    case 'auth/requires-recent-login':
+      return 'নিরাপত্তার কারণে পাসওয়ার্ড পরিবর্তন/সেট করতে একবার লগআউট করে আবার লগইন করুন।';
+    case 'auth/provider-already-linked':
+      return 'এই অ্যাকাউন্টে ইতিমধ্যেই পাসওয়ার্ড সেট করা আছে।';
+    case 'auth/credential-already-in-use':
+      return 'এই ইমেইলটি অন্য একটি অ্যাকাউন্টের সাথে যুক্ত আছে।';
     default:
       return err instanceof Error ? err.message : 'Authentication failed.';
   }
@@ -77,6 +91,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [dbUser, setDbUser] = useState<AppUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [hasPasswordProvider, setHasPasswordProvider] = useState(false);
+
+  const syncProviderFlags = useCallback((user: User | null) => {
+    const linked = Boolean(
+      user?.providerData?.some((p) => p.providerId === 'password')
+    );
+    setHasPasswordProvider(linked);
+  }, []);
 
   const syncProfile = useCallback(async (user: User | null) => {
     if (!user) {
@@ -101,6 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       setFirebaseUser(user);
+      syncProviderFlags(user);
       if (user) {
         setLoading(true);
         syncProfile(user);
@@ -110,7 +133,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     });
     return () => unsub();
-  }, [syncProfile]);
+  }, [syncProfile, syncProviderFlags]);
 
   const clearAuthError = () => setAuthError(null);
 
@@ -172,9 +195,68 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const setAccountPassword = async (password: string) => {
+    const user = auth.currentUser;
+    if (!user || !user.email) {
+      throw new Error('লগইন করা অ্যাকাউন্টে ইমেইল পাওয়া যায়নি।');
+    }
+    try {
+      const credential = EmailAuthProvider.credential(user.email, password);
+      await linkWithCredential(user, credential);
+      await user.reload();
+      setFirebaseUser(auth.currentUser);
+      syncProviderFlags(auth.currentUser);
+    } catch (err) {
+      throw new Error(formatAuthError(err));
+    }
+  };
+
+  const changeAccountPassword = async (newPassword: string) => {
+    const user = auth.currentUser;
+    if (!user) {
+      throw new Error('দয়া করে আগে লগইন করুন।');
+    }
+    try {
+      await updatePassword(user, newPassword);
+    } catch (err) {
+      throw new Error(formatAuthError(err));
+    }
+  };
+
+  const updateDisplayName = async (name: string) => {
+    const trimmed = name.trim();
+    if (!trimmed) {
+      throw new Error('নাম খালি রাখা যাবে না।');
+    }
+    const res = await apiFetch<{ user: AppUser }>('/api/me', {
+      method: 'PUT',
+      body: JSON.stringify({ name: trimmed }),
+    });
+    setDbUser(res.user);
+    if (auth.currentUser) {
+      await updateProfile(auth.currentUser, { displayName: trimmed }).catch(
+        () => {
+          // Non-fatal if Firebase displayName update fails
+        }
+      );
+      setFirebaseUser(auth.currentUser);
+    }
+  };
+
+  const resendVerificationEmail = async () => {
+    const user = auth.currentUser;
+    if (!user) throw new Error('দয়া করে আগে লগইন করুন।');
+    try {
+      await sendEmailVerification(user);
+    } catch (err) {
+      throw new Error(formatAuthError(err));
+    }
+  };
+
   const logout = async () => {
     await signOut(auth);
     setDbUser(null);
+    setHasPasswordProvider(false);
     setAuthError(null);
   };
 
@@ -189,10 +271,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         dbUser,
         loading,
         authError,
+        hasPasswordProvider,
         clearAuthError,
         signInWithGoogle,
         signInWithEmail,
         registerWithEmail,
+        setAccountPassword,
+        changeAccountPassword,
+        updateDisplayName,
+        resendVerificationEmail,
         logout,
         refreshProfile,
       }}

@@ -11,7 +11,7 @@ import { useSitePrefs } from '../../context/SitePrefsContext';
 import { useAuth } from '../../context/AuthContext';
 
 export function AboutPage() {
-  const { lang } = useSitePrefs();
+  const { lang, siteSettings } = useSitePrefs();
   const { dbUser } = useAuth();
 
   return (
@@ -20,17 +20,19 @@ export function AboutPage() {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div className="max-w-3xl">
           <p className="text-xs sm:text-sm font-semibold text-teal-700">
-            {lang === 'bn' ? 'আমাদের সম্পর্কে' : 'About Tarif Enterprise'}
+            {lang === 'bn'
+              ? 'আমাদের সম্পর্কে'
+              : `About ${siteSettings.businessName}`}
           </p>
           <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight [text-wrap:balance]">
             {lang === 'bn'
-              ? 'সততা, সঠিক ওজন এবং দ্রুত ডেলিভারির প্রতিশ্রুতিতে নির্মিত হার্ডওয়্যার প্রতিষ্ঠান'
-              : 'Built on honest weight, authentic brands, and dependable site delivery'}
+              ? siteSettings.aboutTitleBn
+              : siteSettings.aboutTitleEn}
           </h1>
           <p className="mt-4 text-sm sm:text-base text-slate-600 leading-relaxed">
             {lang === 'bn'
-              ? 'Tarif Enterprise দীর্ঘ সময় ধরে বসতবাড়ি নির্মাণকারী পরিবার, প্রকৌশলী ও ঠিকাদারদের জন্য রড, সিমেন্ট, ঢেউটিন, ইউপিভিসি পাইপ ও পানির পাম্প মোটর সরবরাহ করে আসছে।'
-              : 'Tarif Enterprise serves homeowners, engineers, and contractors with dry-stored cement, verified-weight TMT steel, galvanized roofing sheets, uPVC piping, and water pump motors.'}
+              ? siteSettings.aboutDescriptionBn
+              : siteSettings.aboutDescriptionEn}
           </p>
         </div>
 

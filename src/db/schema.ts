@@ -193,6 +193,12 @@ export const expenses = pgTable('expenses', {
   userId: integer('user_id').references(() => users.id),
 });
 
+export const siteSettings = pgTable('site_settings', {
+  id: integer('id').primaryKey(),
+  settingsJson: text('settings_json').notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
 export const productsRelations = relations(products, ({ many }) => ({
   units: many(productUnits),
 }));

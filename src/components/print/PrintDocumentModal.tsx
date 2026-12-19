@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Printer, X, FileText, Truck } from 'lucide-react';
 import { SaleRecord } from '../../types/erp';
 import { formatBDT, formatQty } from '../../lib/unit-converter';
+import { useSitePrefs } from '../../context/SitePrefsContext';
 
 interface PrintDocumentModalProps {
   sale: SaleRecord;
@@ -14,6 +15,7 @@ export function PrintDocumentModal({
   initialMode = 'invoice',
   onClose,
 }: PrintDocumentModalProps) {
+  const { siteSettings } = useSitePrefs();
   const [mode, setMode] = useState<'invoice' | 'challan'>(initialMode);
 
   const handlePrint = () => {
@@ -84,15 +86,25 @@ export function PrintDocumentModal({
         <div className="print-only-root p-4 sm:p-10 text-slate-900">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b-2 border-slate-900 pb-5">
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-                TARIF ENTERPRISE
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 uppercase">
+                {siteSettings.businessName}
               </h1>
               <p className="mt-1 text-xs sm:text-sm text-slate-600">
-                MS Rod, Cement, Corrugated Tin, uPVC Pipe, Submersible &amp; Water Pump Hardware
+                {siteSettings.invoiceSubtitle}
               </p>
               <p className="text-xs text-slate-500 mt-0.5">
-                Authorized Hardware &amp; Construction Materials Dealer
+                {siteSettings.invoiceSubnote}
               </p>
+              {(siteSettings.phone || siteSettings.addressEn || siteSettings.addressBn) && (
+                <p className="text-xs text-slate-600 mt-1 font-mono">
+                  {[
+                    siteSettings.phone ? `Phone: ${siteSettings.phone}` : '',
+                    siteSettings.addressEn || siteSettings.addressBn,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </p>
+              )}
             </div>
             <div className="text-left sm:text-right">
               <div className="inline-block border border-slate-900 px-3 py-1 text-xs font-semibold tracking-wide uppercase">
