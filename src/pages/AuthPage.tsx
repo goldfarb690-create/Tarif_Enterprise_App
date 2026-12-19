@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import {
   Eye,
@@ -65,12 +65,6 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [localError, setLocalError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  useEffect(() => {
-    setLocalError(null);
-    clearAuthError();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode]);
-
   if (!loading && dbUser) {
     return <Navigate to="/dashboard" replace />;
   }
@@ -80,6 +74,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
   const switchMode = (target: 'login' | 'register') => {
     if (target === mode) return;
+    setLocalError(null);
+    clearAuthError();
     navigate(target === 'login' ? '/login' : '/register');
   };
 
@@ -95,9 +91,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       return;
     }
     setSubmitting(true);
-    const ok = await signInWithEmail(email, password);
+    await signInWithEmail(email, password);
     setSubmitting(false);
-    if (ok) navigate('/dashboard');
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -130,7 +125,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     }
 
     setSubmitting(true);
-    const ok = await registerWithEmail({
+    await registerWithEmail({
       name: fullName.trim(),
       phone: phone.trim(),
       email: email.trim(),
@@ -138,21 +133,19 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       password,
     });
     setSubmitting(false);
-    if (ok) navigate('/dashboard');
   };
 
   const handleGoogle = async () => {
     setLocalError(null);
     setSubmitting(true);
-    const ok = await signInWithGoogle();
+    await signInWithGoogle();
     setSubmitting(false);
-    if (ok) navigate('/dashboard');
   };
 
   return (
     <StorefrontLayout>
-      <div className="min-h-[calc(100vh-4rem)] bg-slate-50 px-4 py-8 sm:py-14 flex items-center justify-center">
-        <div className="w-full max-w-[460px] rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+      <div className="min-h-[calc(100vh-4rem)] bg-slate-50 px-4 py-6 sm:py-10 flex items-start justify-center overflow-y-auto">
+        <div className="my-auto w-full max-w-[460px] rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
           {/* Header Icon & Titles */}
           <div className="text-center">
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">

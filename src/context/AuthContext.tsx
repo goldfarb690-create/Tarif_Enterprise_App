@@ -61,6 +61,8 @@ function formatAuthError(err: unknown): string {
       return 'সঠিক ইমেইল ঠিকানা লিখুন।';
     case 'auth/popup-closed-by-user':
       return 'Google সাইন-ইন উইন্ডোটি বন্ধ করা হয়েছে।';
+    case 'auth/unauthorized-domain':
+      return `এই ডোমেইনটি (${window.location.hostname}) Firebase Authorized domains তালিকায় যুক্ত করা নেই। Firebase Console → Authentication → Settings → Authorized domains-এ এটি যোগ করুন।`;
     case 'auth/operation-not-allowed':
       return 'Firebase-এ Email/Password লগইন চালু করা হয়নি। Console থেকে এটি চালু করুন অথবা Google দিয়ে লগইন করুন।';
     case 'auth/too-many-requests':
@@ -115,7 +117,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const signInWithGoogle = async (): Promise<boolean> => {
     try {
       setAuthError(null);
-      await signInWithPopup(auth, googleAuthProvider);
+      const cred = await signInWithPopup(auth, googleAuthProvider);
+      await syncProfile(cred.user);
       return true;
     } catch (err) {
       setAuthError(formatAuthError(err));
@@ -129,7 +132,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   ): Promise<boolean> => {
     try {
       setAuthError(null);
-      await signInWithEmailAndPassword(auth, email.trim(), password);
+      const cred = await signInWithEmailAndPassword(
+        auth,
+        email.trim(),
+        password
+      );
+      await syncProfile(cred.user);
       return true;
     } catch (err) {
       setAuthError(formatAuthError(err));
