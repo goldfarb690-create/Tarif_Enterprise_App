@@ -273,7 +273,8 @@ export function PrintDocumentModal({
           ) : (
             <div className="mt-6 border-t border-slate-200 pt-4 text-xs text-slate-600">
               <p>
-                উপরোক্ত মালামাল সঠিক ও অক্ষত অবস্থায় বুঝিয়া পাইলাম। (Received the above goods in good condition.)
+                {siteSettings.challanNote ||
+                  'উপরোক্ত মালামাল সঠিক ও অক্ষত অবস্থায় বুঝিয়া পাইলাম। (Received the above goods in good condition.)'}
               </p>
             </div>
           )}
@@ -293,7 +294,8 @@ export function PrintDocumentModal({
             )}
             <div className={mode === 'invoice' ? 'sm:col-start-3' : ''}>
               <div className="border-t border-slate-400 pt-2">
-                Tarif Enterprise (Authorized)
+                {siteSettings.invoiceSignatureLabel ||
+                  `${siteSettings.businessName} (Authorized)`}
               </div>
             </div>
           </div>

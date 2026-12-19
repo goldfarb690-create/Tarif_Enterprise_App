@@ -16,8 +16,10 @@ import { formatBDT, formatQty } from '../lib/unit-converter';
 import { DashboardData, SaleRecord, UserRole } from '../types/erp';
 import { PrintDocumentModal } from '../components/print/PrintDocumentModal';
 import { PageHeader } from '../components/ui/PageHeader';
+import { useSitePrefs } from '../context/SitePrefsContext';
 
 export function DashboardPage({ role }: { role: UserRole }) {
+  const { siteSettings } = useSitePrefs();
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -131,8 +133,14 @@ export function DashboardPage({ role }: { role: UserRole }) {
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
-        title="Tarif Enterprise — ড্যাশবোর্ড ওভারভিউ"
-        subtitle="আজকের নগদ ক্যাশ, বিক্রয়, বাকি হিসাব এবং স্টক সতর্কতার লাইভ সারসংক্ষেপ"
+        title={
+          siteSettings.dashboardTitle ||
+          `${siteSettings.adminBrandTitle || siteSettings.businessName} — ড্যাশবোর্ড ওভারভিউ`
+        }
+        subtitle={
+          siteSettings.dashboardSubtitle ||
+          'আজকের নগদ ক্যাশ, বিক্রয়, বাকি হিসাব এবং স্টক সতর্কতার লাইভ সারসংক্ষেপ'
+        }
         theme="teal"
         actions={
           <>

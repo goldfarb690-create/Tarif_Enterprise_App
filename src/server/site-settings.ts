@@ -33,6 +33,11 @@ export const siteSettingsSchema = z.object({
   footerNoteEn: z.string().trim().max(200).default(''),
   invoiceSubtitle: z.string().trim().max(300).default(''),
   invoiceSubnote: z.string().trim().max(200).default(''),
+  adminBrandTitle: z.string().trim().max(120).default(''),
+  dashboardTitle: z.string().trim().max(200).default(''),
+  dashboardSubtitle: z.string().trim().max(400).default(''),
+  invoiceSignatureLabel: z.string().trim().max(150).default(''),
+  challanNote: z.string().trim().max(400).default(''),
 });
 
 function isUndefinedTableError(err: unknown): boolean {

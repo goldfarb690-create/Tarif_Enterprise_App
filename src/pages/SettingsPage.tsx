@@ -6,6 +6,7 @@ import {
   Globe,
   RotateCcw,
   Save,
+  ShieldCheck,
   Store,
 } from 'lucide-react';
 import { PageHeader } from '../components/ui/PageHeader';
@@ -19,9 +20,9 @@ import {
 export function SettingsPage() {
   const { siteSettings, setSiteSettings } = useSitePrefs();
   const [form, setForm] = useState<SiteSettings>(siteSettings);
-  const [activeTab, setActiveTab] = useState<'business' | 'hero' | 'about'>(
-    'business'
-  );
+  const [activeTab, setActiveTab] = useState<
+    'business' | 'admin' | 'hero' | 'about'
+  >('business');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
@@ -72,8 +73,8 @@ export function SettingsPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <PageHeader
-        title="ওয়েবসাইট ও প্রতিষ্ঠান সেটিংস"
-        subtitle="স্টোরফ্রন্ট ওয়েবসাইট, যোগাযোগের তথ্য এবং ইনভয়েস/চালানের শিরোনাম এখান থেকে পরিবর্তন করুন"
+        title="ওয়েবসাইট ও অ্যাডমিন প্যানেল সেটিংস"
+        subtitle="স্টোরফ্রন্ট ওয়েবসাইট, অ্যাডমিন প্যানেলের নাম ও শিরোনাম, যোগাযোগের তথ্য এবং ইনভয়েস/চালান এখান থেকে পরিবর্তন করুন"
         theme="indigo"
         actions={
           <Link
@@ -104,6 +105,7 @@ export function SettingsPage() {
         <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-sm w-fit">
           {[
             { id: 'business' as const, label: 'প্রতিষ্ঠান ও যোগাযোগ', icon: Store },
+            { id: 'admin' as const, label: 'অ্যাডমিন প্যানেল', icon: ShieldCheck },
             { id: 'hero' as const, label: 'হোমপেজ ও হিরো', icon: Globe },
             { id: 'about' as const, label: 'আমাদের সম্পর্কে ও ফুটার', icon: CheckCircle2 },
           ].map((tab) => {
@@ -270,7 +272,89 @@ export function SettingsPage() {
           </div>
         )}
 
-        {/* Tab 2: Homepage Hero */}
+        {/* Tab 2: Admin Panel Info */}
+        {activeTab === 'admin' && (
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+            <h2 className="text-base font-bold text-slate-900">
+              অ্যাডমিন প্যানেল ও ইনভয়েস/চালান তথ্য
+            </h2>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  সাইডবার ও হেডার ব্র্যান্ড নাম
+                </label>
+                <input
+                  type="text"
+                  value={form.adminBrandTitle}
+                  onChange={(e) =>
+                    updateField('adminBrandTitle', e.target.value)
+                  }
+                  placeholder="যেমন: Tarif Enterprise"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  ড্যাশবোর্ডের মূল শিরোনাম
+                </label>
+                <input
+                  type="text"
+                  value={form.dashboardTitle}
+                  onChange={(e) =>
+                    updateField('dashboardTitle', e.target.value)
+                  }
+                  placeholder="যেমন: Tarif Enterprise — ড্যাশবোর্ড ওভারভিউ"
+                  className={inputClass}
+                />
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  ড্যাশবোর্ডের সাবটাইটেল (সংক্ষিপ্ত বিবরণ)
+                </label>
+                <input
+                  type="text"
+                  value={form.dashboardSubtitle}
+                  onChange={(e) =>
+                    updateField('dashboardSubtitle', e.target.value)
+                  }
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  প্রিন্ট ইনভয়েস/চালানের স্বাক্ষরের নাম
+                </label>
+                <input
+                  type="text"
+                  value={form.invoiceSignatureLabel}
+                  onChange={(e) =>
+                    updateField('invoiceSignatureLabel', e.target.value)
+                  }
+                  placeholder="যেমন: Tarif Enterprise (Authorized)"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  ডেলিভারি চালানের গ্রহণযোগ্যতা নোট
+                </label>
+                <textarea
+                  rows={2}
+                  value={form.challanNote}
+                  onChange={(e) => updateField('challanNote', e.target.value)}
+                  className={textareaClass}
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 3: Homepage Hero */}
         {activeTab === 'hero' && (
           <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
             <h2 className="text-base font-bold text-slate-900">

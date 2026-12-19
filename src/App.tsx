@@ -29,7 +29,7 @@ import {
   X,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { SitePrefsProvider } from './context/SitePrefsContext';
+import { SitePrefsProvider, useSitePrefs } from './context/SitePrefsContext';
 import { HomePage } from './pages/storefront/HomePage';
 import { AboutPage } from './pages/storefront/AboutPage';
 import { BlogPage } from './pages/storefront/BlogPage';
@@ -164,8 +164,11 @@ function getPageBreadcrumb(pathname: string): string {
 
 function ErpShell() {
   const { dbUser, firebaseUser, loading, logout } = useAuth();
+  const { siteSettings } = useSitePrefs();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const brandTitle =
+    siteSettings.adminBrandTitle || siteSettings.businessName || 'Tarif Enterprise';
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -180,7 +183,7 @@ function ErpShell() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white px-4">
         <div className="text-center space-y-2">
-          <p className="text-xl font-bold tracking-tight">Tarif Enterprise</p>
+          <p className="text-xl font-bold tracking-tight">{brandTitle}</p>
           <p className="text-sm text-teal-300">ERP সিস্টেম লোড হচ্ছে...</p>
         </div>
       </div>
@@ -205,7 +208,7 @@ function ErpShell() {
             to="/dashboard"
             className="text-base font-bold tracking-tight text-white whitespace-nowrap"
           >
-            Tarif Enterprise
+            {brandTitle}
           </Link>
           <span className="text-[11px] font-mono font-semibold text-teal-300">
             {dbUser.role}
@@ -300,7 +303,7 @@ function ErpShell() {
             <div className="flex h-14 items-center justify-between border-b border-slate-800 px-4 bg-slate-950/60">
               <div>
                 <span className="text-base font-bold text-white block leading-tight">
-                  Tarif Enterprise
+                  {brandTitle}
                 </span>
                 <span className="text-[11px] font-mono text-teal-300">
                   {dbUser.role}
@@ -381,7 +384,7 @@ function ErpShell() {
               to="/dashboard"
               className="text-slate-400 hover:text-slate-700 hidden sm:inline whitespace-nowrap"
             >
-              Tarif Enterprise
+              {brandTitle}
             </Link>
             <span className="text-slate-300 hidden sm:inline">/</span>
             <span className="font-semibold text-slate-900 truncate max-w-[190px] sm:max-w-none">

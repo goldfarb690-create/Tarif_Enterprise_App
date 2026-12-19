@@ -23,6 +23,11 @@ export interface SiteSettings {
   footerNoteEn: string;
   invoiceSubtitle: string;
   invoiceSubnote: string;
+  adminBrandTitle: string;
+  dashboardTitle: string;
+  dashboardSubtitle: string;
+  invoiceSignatureLabel: string;
+  challanNote: string;
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -59,4 +64,11 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   invoiceSubtitle:
     'MS Rod, Cement, Corrugated Tin, uPVC Pipe, Submersible & Water Pump Hardware',
   invoiceSubnote: 'Authorized Hardware & Construction Materials Dealer',
+  adminBrandTitle: 'Tarif Enterprise',
+  dashboardTitle: 'Tarif Enterprise — ড্যাশবোর্ড ওভারভিউ',
+  dashboardSubtitle:
+    'আজকের নগদ ক্যাশ, বিক্রয়, বাকি হিসাব এবং স্টক সতর্কতার লাইভ সারসংক্ষেপ',
+  invoiceSignatureLabel: 'Tarif Enterprise (Authorized)',
+  challanNote:
+    'উপরোক্ত মালামাল সঠিক ও অক্ষত অবস্থায় বুঝিয়া পাইলাম। (Received the above goods in good condition.)',
 };
