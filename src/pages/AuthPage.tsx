@@ -43,6 +43,7 @@ function GoogleLogo() {
 export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const navigate = useNavigate();
   const {
+    firebaseUser,
     dbUser,
     loading,
     authError,
@@ -50,6 +51,8 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     signInWithGoogle,
     signInWithEmail,
     registerWithEmail,
+    logout,
+    refreshProfile,
   } = useAuth();
   const { lang, setLang } = useSitePrefs();
 
@@ -200,8 +203,36 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
 
           {/* Error Feedback */}
           {displayError && (
-            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm text-rose-800">
-              {displayError}
+            <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs sm:text-sm text-rose-800 space-y-2">
+              <p>{displayError}</p>
+              {firebaseUser && !dbUser && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-rose-200/80">
+                  <span className="text-xs text-rose-700 truncate">
+                    {lang === 'bn'
+                      ? `সাইন-ইন করা আছে: ${firebaseUser.email || 'অ্যাকাউন্ট'}`
+                      : `Signed in as: ${firebaseUser.email || 'account'}`}
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => refreshProfile()}
+                      className="rounded-md bg-rose-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-800"
+                    >
+                      {lang === 'bn' ? 'আবার চেষ্টা করুন' : 'Retry'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setLocalError(null);
+                        await logout();
+                      }}
+                      className="rounded-md border border-rose-300 bg-white px-2.5 py-1 text-xs font-semibold text-rose-800 hover:bg-rose-100"
+                    >
+                      {lang === 'bn' ? 'লগআউট' : 'Sign out'}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

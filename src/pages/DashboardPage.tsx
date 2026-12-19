@@ -22,6 +22,8 @@ export function DashboardPage({ role }: { role: UserRole }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [seeding, setSeeding] = useState(false);
+  const [demoSeeding, setDemoSeeding] = useState(false);
+  const [demoMessage, setDemoMessage] = useState<string | null>(null);
   const [printSale, setPrintSale] = useState<{
     sale: SaleRecord;
     mode: 'invoice' | 'challan';
@@ -55,6 +57,24 @@ export function DashboardPage({ role }: { role: UserRole }) {
       );
     } finally {
       setSeeding(false);
+    }
+  };
+
+  const handleSeedDemo = async () => {
+    try {
+      setDemoSeeding(true);
+      setDemoMessage(null);
+      await apiFetch('/api/demo/seed', { method: 'POST' });
+      await loadDashboard();
+      setDemoMessage(
+        'নমুনা ডেমো ডাটা যুক্ত হয়েছে: ১টি ক্রয় (PUR-DEMO-001), ১টি বিক্রয় (INV-DEMO-001), ১ জন কাস্টমার, ১ জন সাপ্লায়ার ও ১টি খরচ।'
+      );
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : 'Could not seed demo data.'
+      );
+    } finally {
+      setDemoSeeding(false);
     }
   };
 
@@ -133,6 +153,19 @@ export function DashboardPage({ role }: { role: UserRole }) {
         }
       />
 
+      {demoMessage && (
+        <div className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-900">
+          <p className="font-medium">{demoMessage}</p>
+          <button
+            type="button"
+            onClick={() => setDemoMessage(null)}
+            className="text-xs font-semibold text-emerald-800 hover:text-emerald-950 whitespace-nowrap"
+          >
+            বন্ধ করুন
+          </button>
+        </div>
+      )}
+
       {summary.totalProducts === 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-white to-teal-50 p-4 sm:p-6 shadow-sm">
           <div>
@@ -140,19 +173,28 @@ export function DashboardPage({ role }: { role: UserRole }) {
               Tarif Enterprise-এ স্বাগতম — আপনার ইনভেন্টরি এখনো খালি
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-slate-600">
-              শুরু করতে রড, সিমেন্ট, টিন, পাইপ ও মোটরের নমুনা হার্ডওয়্যার ক্যাটালগ লোড করুন অথবা প্রোডাক্ট পেজে গিয়ে নতুন পণ্য যোগ করুন।
+              শুরু করতে নমুনা ডেমো ডাটা (পণ্য, ক্রয়, বিক্রয়, কাস্টমার ও সাপ্লায়ার) অথবা শুধু খালি হার্ডওয়্যার ক্যাটালগ যোগ করুন।
             </p>
           </div>
           {role === 'ADMIN' && (
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
               <button
                 type="button"
-                disabled={seeding}
+                disabled={demoSeeding || seeding}
+                onClick={handleSeedDemo}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-teal-700 disabled:opacity-60 whitespace-nowrap"
+              >
+                <ShoppingCart className="h-4 w-4" />
+                {demoSeeding ? 'যোগ হচ্ছে...' : 'নমুনা ডেমো ডাটা যোগ করুন'}
+              </button>
+              <button
+                type="button"
+                disabled={seeding || demoSeeding}
                 onClick={handleSeedCatalog}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60 whitespace-nowrap"
               >
                 <PackagePlus className="h-4 w-4" />
-                {seeding ? 'Loading...' : 'নমুনা ক্যাটালগ যোগ করুন'}
+                {seeding ? 'Loading...' : 'শুধু ক্যাটালগ যোগ করুন'}
               </button>
               <Link
                 to="/products"
@@ -162,6 +204,28 @@ export function DashboardPage({ role }: { role: UserRole }) {
               </Link>
             </div>
           )}
+        </div>
+      )}
+
+      {role === 'ADMIN' && summary.totalProducts > 0 && recentSales.length === 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/70 px-4 py-3.5 sm:px-5">
+          <div>
+            <p className="text-sm font-semibold text-slate-900">
+              ক্লায়েন্ট ডেমো দেখাতে চান?
+            </p>
+            <p className="text-xs text-slate-600">
+              এক ক্লিকে ১ জন কাস্টমার, ১ জন সাপ্লায়ার, ১টি ক্রয় (PUR-DEMO-001), ১টি বিক্রয় (INV-DEMO-001) ও ১টি খরচ যোগ করুন।
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={demoSeeding}
+            onClick={handleSeedDemo}
+            className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-60 whitespace-nowrap"
+          >
+            <PackagePlus className="h-4 w-4" />
+            {demoSeeding ? 'যোগ হচ্ছে...' : 'নমুনা ডেমো ডাটা যোগ করুন'}
+          </button>
         </div>
       )}
 

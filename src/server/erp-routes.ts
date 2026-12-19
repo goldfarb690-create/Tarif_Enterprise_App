@@ -716,6 +716,497 @@ erpRouter.post('/products/seed-catalog', requireAdmin, async (_req, res) => {
   }
 });
 
+// Seed linked demo data (Admin only, idempotent for client walkthroughs)
+erpRouter.post('/demo/seed', requireAdmin, async (req: AuthRequest, res) => {
+  try {
+    const existingDemoSale = await db
+      .select({ id: sales.id })
+      .from(sales)
+      .where(eq(sales.invoiceNo, 'INV-DEMO-001'))
+      .limit(1);
+
+    const existingDemoPurchase = await db
+      .select({ id: purchases.id })
+      .from(purchases)
+      .where(eq(purchases.invoiceNo, 'PUR-DEMO-001'))
+      .limit(1);
+
+    if (existingDemoSale.length > 0 || existingDemoPurchase.length > 0) {
+      return res.status(400).json({
+        error: 'ডেমো ডাটা ইতিমধ্যেই যুক্ত করা আছে।',
+      });
+    }
+
+    const summary = await db.transaction(async (tx) => {
+      // 1. Ensure starter hardware catalog exists
+      let allProducts = await tx.select().from(products);
+      if (allProducts.length === 0) {
+        const starterProducts = [
+          {
+            name: 'BSRM Xtreme 500W Rod (12mm)',
+            category: 'রড',
+            brand: 'BSRM',
+            baseUnit: 'KG',
+            currentStock: '2500.000',
+            alertQty: '500.000',
+            avgPurchasePrice: '92.00',
+            sellingPrice: '98.00',
+            warrantyMonths: null,
+            serialTracking: false,
+            units: [{ unitName: 'TON', conversionFactor: '1000.0000' }],
+          },
+          {
+            name: 'Shah Cement Special (50 KG Bag)',
+            category: 'সিমেন্ট',
+            brand: 'Shah Cement',
+            baseUnit: 'BAG',
+            currentStock: '120.000',
+            alertQty: '30.000',
+            avgPurchasePrice: '510.00',
+            sellingPrice: '545.00',
+            warrantyMonths: null,
+            serialTracking: false,
+            units: [],
+          },
+          {
+            name: 'PHP Arabian Horse Corrugated Tin (0.32mm)',
+            category: 'টিন',
+            brand: 'PHP',
+            baseUnit: 'PIECE',
+            currentStock: '85.000',
+            alertQty: '20.000',
+            avgPurchasePrice: '720.00',
+            sellingPrice: '790.00',
+            warrantyMonths: null,
+            serialTracking: false,
+            units: [{ unitName: 'BUNDLE', conversionFactor: '10.0000' }],
+          },
+          {
+            name: 'RFL uPVC Water Pipe (1 Inch)',
+            category: 'পাইপ',
+            brand: 'RFL',
+            baseUnit: 'FEET',
+            currentStock: '600.000',
+            alertQty: '100.000',
+            avgPurchasePrice: '28.00',
+            sellingPrice: '35.00',
+            warrantyMonths: null,
+            serialTracking: false,
+            units: [{ unitName: 'LENGTH_20FT', conversionFactor: '20.0000' }],
+          },
+          {
+            name: 'Pedrollo Water Pump Motor (1 HP)',
+            category: 'মোটর',
+            brand: 'Pedrollo',
+            baseUnit: 'PIECE',
+            currentStock: '8.000',
+            alertQty: '2.000',
+            avgPurchasePrice: '9800.00',
+            sellingPrice: '11500.00',
+            warrantyMonths: 24,
+            serialTracking: true,
+            units: [],
+          },
+        ];
+
+        for (const item of starterProducts) {
+          const [inserted] = await tx
+            .insert(products)
+            .values({
+              name: item.name,
+              category: item.category,
+              brand: item.brand,
+              baseUnit: item.baseUnit,
+              currentStock: item.currentStock,
+              alertQty: item.alertQty,
+              avgPurchasePrice: item.avgPurchasePrice,
+              sellingPrice: item.sellingPrice,
+              warrantyMonths: item.warrantyMonths,
+              serialTracking: item.serialTracking,
+            })
+            .returning();
+
+          if (item.units.length > 0) {
+            await tx.insert(productUnits).values(
+              item.units.map((u) => ({
+                productId: inserted.id,
+                unitName: u.unitName,
+                conversionFactor: u.conversionFactor,
+              }))
+            );
+          }
+        }
+        allProducts = await tx.select().from(products);
+      }
+
+      // 2. Ensure 1 Supplier & 1 Customer exist
+      const existingSuppliers = await tx
+        .select()
+        .from(parties)
+        .where(
+          and(
+            eq(parties.type, 'SUPPLIER'),
+            eq(parties.name, 'Meghna Steel & Cement Depot')
+          )
+        )
+        .limit(1);
+
+      let supplier = existingSuppliers[0];
+      if (!supplier) {
+        const anySupplier = await tx
+          .select()
+          .from(parties)
+          .where(eq(parties.type, 'SUPPLIER'))
+          .limit(1);
+        supplier = anySupplier[0];
+      }
+      if (!supplier) {
+        const [inserted] = await tx
+          .insert(parties)
+          .values({
+            type: 'SUPPLIER',
+            name: 'Meghna Steel & Cement Depot',
+            phone: '01711-223344',
+            address: 'Nawabpur Road, Dhaka',
+            currentBalance: '0.00',
+          })
+          .returning();
+        supplier = inserted;
+      }
+
+      const existingCustomers = await tx
+        .select()
+        .from(parties)
+        .where(
+          and(
+            eq(parties.type, 'CUSTOMER'),
+            eq(parties.name, 'Haji Rahman Construction')
+          )
+        )
+        .limit(1);
+
+      let customer = existingCustomers[0];
+      if (!customer) {
+        const anyCustomer = await tx
+          .select()
+          .from(parties)
+          .where(eq(parties.type, 'CUSTOMER'))
+          .limit(1);
+        customer = anyCustomer[0];
+      }
+      if (!customer) {
+        const [inserted] = await tx
+          .insert(parties)
+          .values({
+            type: 'CUSTOMER',
+            name: 'Haji Rahman Construction',
+            phone: '01819-556677',
+            address: 'Mirpur-10, Dhaka',
+            currentBalance: '0.00',
+          })
+          .returning();
+        customer = inserted;
+      }
+
+      // Pick products for demo purchase & sale
+      const rodProduct =
+        allProducts.find((p) => p.category === 'রড' || p.brand === 'BSRM') ??
+        allProducts[0];
+      const cementProduct =
+        allProducts.find(
+          (p) =>
+            (p.category === 'সিমেন্ট' || p.brand === 'Shah Cement') &&
+            p.id !== rodProduct.id
+        ) ??
+        allProducts.find((p) => p.id !== rodProduct.id) ??
+        null;
+      const motorProduct =
+        allProducts.find(
+          (p) =>
+            (p.category === 'মোটর' || p.serialTracking) &&
+            p.id !== rodProduct.id &&
+            p.id !== cementProduct?.id
+        ) ?? null;
+
+      // 3. Create 1 Demo Purchase (Stock-In)
+      const purItemsInput: Array<{
+        product: typeof products.$inferSelect;
+        unitName: string;
+        conversionFactor: number;
+        quantity: number;
+        unitPrice: number;
+      }> = [];
+
+      const rodPurchaseFactor = rodProduct.baseUnit === 'KG' ? 1000 : 1;
+      purItemsInput.push({
+        product: rodProduct,
+        unitName: rodPurchaseFactor === 1000 ? 'TON' : rodProduct.baseUnit,
+        conversionFactor: rodPurchaseFactor,
+        quantity: rodPurchaseFactor === 1000 ? 1 : 50,
+        unitPrice:
+          rodPurchaseFactor === 1000
+            ? Number((parseFloat(rodProduct.avgPurchasePrice || '92') * 1000).toFixed(2))
+            : Number(parseFloat(rodProduct.avgPurchasePrice || '92').toFixed(2)),
+      });
+
+      if (cementProduct) {
+        purItemsInput.push({
+          product: cementProduct,
+          unitName: cementProduct.baseUnit,
+          conversionFactor: 1,
+          quantity: 20,
+          unitPrice: Number(
+            parseFloat(cementProduct.avgPurchasePrice || '510').toFixed(2)
+          ),
+        });
+      }
+
+      const purLineTotals = purItemsInput.map((i) =>
+        Number((i.quantity * i.unitPrice).toFixed(2))
+      );
+      const purSubtotal = Number(
+        purLineTotals.reduce((a, b) => a + b, 0).toFixed(2)
+      );
+      const purTransport = 1200;
+      const purTotal = Number((purSubtotal + purTransport).toFixed(2));
+      const purPaid = Number(Math.min(60000, purTotal * 0.6).toFixed(2));
+      const purDue = Number((purTotal - purPaid).toFixed(2));
+
+      const [demoPurchase] = await tx
+        .insert(purchases)
+        .values({
+          invoiceNo: 'PUR-DEMO-001',
+          supplierId: supplier.id,
+          userId: req.dbUser?.id ?? null,
+          subtotal: purSubtotal.toFixed(2),
+          transportCost: purTransport.toFixed(2),
+          totalAmount: purTotal.toFixed(2),
+          paidAmount: purPaid.toFixed(2),
+          dueAmount: purDue.toFixed(2),
+          note: 'নমুনা ক্রয় (ডেমো): রড ও সিমেন্ট স্টক ইন',
+        })
+        .returning();
+
+      const updatedProductMap = new Map<number, typeof products.$inferSelect>();
+      for (const p of allProducts) updatedProductMap.set(p.id, p);
+
+      for (let idx = 0; idx < purItemsInput.length; idx++) {
+        const item = purItemsInput[idx];
+        const lineSubtotal = purLineTotals[idx];
+        const baseQuantity = toBaseQuantity(item.quantity, item.conversionFactor);
+        const share =
+          purSubtotal > 0 ? lineSubtotal / purSubtotal : 1 / purItemsInput.length;
+        const allocatedTransport = Number((purTransport * share).toFixed(2));
+        const effectiveLineCost = lineSubtotal + allocatedTransport;
+        const effectiveBaseUnitCost = Number(
+          (effectiveLineCost / baseQuantity).toFixed(2)
+        );
+
+        const oldStock = parseFloat(item.product.currentStock);
+        const oldAvgCost = parseFloat(item.product.avgPurchasePrice);
+        const newAvgCost = calculateWeightedAverageCost(
+          oldStock,
+          oldAvgCost,
+          baseQuantity,
+          effectiveLineCost
+        );
+        const newStock = Number((oldStock + baseQuantity).toFixed(3));
+
+        const [updatedProd] = await tx
+          .update(products)
+          .set({
+            currentStock: newStock.toFixed(3),
+            avgPurchasePrice: newAvgCost.toFixed(2),
+          })
+          .where(eq(products.id, item.product.id))
+          .returning();
+
+        updatedProductMap.set(updatedProd.id, updatedProd);
+
+        await tx.insert(purchaseItems).values({
+          purchaseId: demoPurchase.id,
+          productId: item.product.id,
+          unitName: item.unitName,
+          conversionFactor: item.conversionFactor.toFixed(4),
+          quantity: item.quantity.toFixed(3),
+          baseQuantity: baseQuantity.toFixed(3),
+          unitPrice: item.unitPrice.toFixed(2),
+          effectiveBaseUnitCost: effectiveBaseUnitCost.toFixed(2),
+          lineTotal: lineSubtotal.toFixed(2),
+          serialNumbers: '',
+        });
+      }
+
+      const oldSupplierBalance = parseFloat(supplier.currentBalance);
+      const newSupplierBalance = Number((oldSupplierBalance + purDue).toFixed(2));
+      await tx
+        .update(parties)
+        .set({ currentBalance: newSupplierBalance.toFixed(2) })
+        .where(eq(parties.id, supplier.id));
+
+      await tx.insert(ledgerTransactions).values({
+        partyId: supplier.id,
+        type: 'PURCHASE',
+        referenceNo: 'PUR-DEMO-001',
+        debit: purPaid.toFixed(2),
+        credit: purTotal.toFixed(2),
+        balanceAfter: newSupplierBalance.toFixed(2),
+        note: 'নমুনা ক্রয় (ডেমো): PUR-DEMO-001',
+      });
+
+      // 4. Create 1 Demo Sale (Invoice / Challan)
+      const freshRod = updatedProductMap.get(rodProduct.id) ?? rodProduct;
+      const saleItemsInput: Array<{
+        product: typeof products.$inferSelect;
+        unitName: string;
+        conversionFactor: number;
+        quantity: number;
+        unitPrice: number;
+        serialNumbers: string;
+      }> = [];
+
+      const rodSaleFactor = freshRod.baseUnit === 'KG' ? 1000 : 1;
+      saleItemsInput.push({
+        product: freshRod,
+        unitName: rodSaleFactor === 1000 ? 'TON' : freshRod.baseUnit,
+        conversionFactor: rodSaleFactor,
+        quantity: rodSaleFactor === 1000 ? 0.5 : 20,
+        unitPrice:
+          rodSaleFactor === 1000
+            ? Number((parseFloat(freshRod.sellingPrice || '98') * 1000).toFixed(2))
+            : Number(parseFloat(freshRod.sellingPrice || '98').toFixed(2)),
+        serialNumbers: '',
+      });
+
+      if (cementProduct) {
+        const freshCement =
+          updatedProductMap.get(cementProduct.id) ?? cementProduct;
+        if (parseFloat(freshCement.currentStock) >= 10) {
+          saleItemsInput.push({
+            product: freshCement,
+            unitName: freshCement.baseUnit,
+            conversionFactor: 1,
+            quantity: 10,
+            unitPrice: Number(
+              parseFloat(freshCement.sellingPrice || '545').toFixed(2)
+            ),
+            serialNumbers: '',
+          });
+        }
+      }
+
+      if (motorProduct && parseFloat(motorProduct.currentStock) >= 1) {
+        saleItemsInput.push({
+          product: motorProduct,
+          unitName: motorProduct.baseUnit,
+          conversionFactor: 1,
+          quantity: 1,
+          unitPrice: Number(
+            parseFloat(motorProduct.sellingPrice || '11500').toFixed(2)
+          ),
+          serialNumbers: motorProduct.serialTracking ? 'PED-2026-001' : '',
+        });
+      }
+
+      const saleLineTotals = saleItemsInput.map((i) =>
+        Number((i.quantity * i.unitPrice).toFixed(2))
+      );
+      const saleSubtotal = Number(
+        saleLineTotals.reduce((a, b) => a + b, 0).toFixed(2)
+      );
+      const saleDiscount = Math.min(450, Number((saleSubtotal * 0.05).toFixed(2)));
+      const saleTotal = Number((saleSubtotal - saleDiscount).toFixed(2));
+      const salePaid = Number(Math.min(40000, saleTotal * 0.6).toFixed(2));
+      const saleDue = Number((saleTotal - salePaid).toFixed(2));
+      const previousDue = parseFloat(customer.currentBalance);
+      const currentTotalDue = Number((previousDue + saleDue).toFixed(2));
+
+      const [demoSale] = await tx
+        .insert(sales)
+        .values({
+          invoiceNo: 'INV-DEMO-001',
+          customerId: customer.id,
+          customerName: customer.name,
+          customerPhone: customer.phone,
+          customerAddress: customer.address,
+          userId: req.dbUser?.id ?? null,
+          subtotal: saleSubtotal.toFixed(2),
+          discount: saleDiscount.toFixed(2),
+          totalAmount: saleTotal.toFixed(2),
+          paidAmount: salePaid.toFixed(2),
+          dueAmount: saleDue.toFixed(2),
+          previousDue: previousDue.toFixed(2),
+          currentTotalDue: currentTotalDue.toFixed(2),
+          paymentMethod: 'CASH',
+          note: 'নমুনা বিক্রয় (ডেমো): রড, সিমেন্ট ও মোটর',
+        })
+        .returning();
+
+      for (let idx = 0; idx < saleItemsInput.length; idx++) {
+        const item = saleItemsInput[idx];
+        const baseQuantity = toBaseQuantity(item.quantity, item.conversionFactor);
+
+        await tx.insert(saleItems).values({
+          saleId: demoSale.id,
+          productId: item.product.id,
+          productName: item.product.name,
+          baseUnit: item.product.baseUnit,
+          unitName: item.unitName,
+          conversionFactor: item.conversionFactor.toFixed(4),
+          quantity: item.quantity.toFixed(3),
+          baseQuantity: baseQuantity.toFixed(3),
+          unitPrice: item.unitPrice.toFixed(2),
+          costPricePerBase: item.product.avgPurchasePrice,
+          lineTotal: saleLineTotals[idx].toFixed(2),
+          serialNumbers: item.serialNumbers,
+          warrantyMonths: item.product.warrantyMonths,
+        });
+
+        await tx
+          .update(products)
+          .set({
+            currentStock: sql`(${products.currentStock}::numeric - ${baseQuantity.toFixed(3)}::numeric)`,
+          })
+          .where(eq(products.id, item.product.id));
+      }
+
+      await tx
+        .update(parties)
+        .set({ currentBalance: currentTotalDue.toFixed(2) })
+        .where(eq(parties.id, customer.id));
+
+      await tx.insert(ledgerTransactions).values({
+        partyId: customer.id,
+        type: 'SALE',
+        referenceNo: 'INV-DEMO-001',
+        debit: saleTotal.toFixed(2),
+        credit: salePaid.toFixed(2),
+        balanceAfter: currentTotalDue.toFixed(2),
+        note: 'নমুনা বিক্রয় (ডেমো): INV-DEMO-001',
+      });
+
+      // 5. Record 1 Demo Expense
+      await tx.insert(expenses).values({
+        category: 'লেবার খরচ',
+        amount: '850.00',
+        description: 'মাল লোড-আনলোড ও নাস্তা (ডেমো)',
+        userId: req.dbUser?.id ?? null,
+      });
+
+      return {
+        customer: customer.name,
+        supplier: supplier.name,
+        purchaseNo: 'PUR-DEMO-001',
+        invoiceNo: 'INV-DEMO-001',
+      };
+    });
+
+    res.status(201).json({ ok: true, summary });
+  } catch (err) {
+    handleServerError(res, err, 'Failed to seed demo data.');
+  }
+});
+
 // 4. Parties (Customers & Suppliers) + Ledger + Payments
 erpRouter.get('/parties', async (req: AuthRequest, res) => {
   try {

@@ -21,9 +21,21 @@ export async function apiFetch<T>(
     headers,
   });
 
-  const data = await response.json().catch(() => ({}));
+  const contentType = response.headers.get('content-type') || '';
+  const data = contentType.includes('application/json')
+    ? await response.json().catch(() => ({}))
+    : {};
+
   if (!response.ok) {
-    throw new Error(data.error || `Request failed (${response.status})`);
+    if (typeof data.error === 'string' && data.error.trim()) {
+      throw new Error(data.error);
+    }
+    if (response.status === 500) {
+      throw new Error(
+        'সার্ভার API এরর (500): Vercel-এর সর্বশেষ কোড Sync/Deploy হয়েছে কি না এবং DATABASE_URL ও FIREBASE_PROJECT_ID সেট করা আছে কি না যাচাই করুন।'
+      );
+    }
+    throw new Error(`Request failed (${response.status})`);
   }
 
   return data as T;

@@ -175,6 +175,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     await signOut(auth);
     setDbUser(null);
+    setAuthError(null);
   };
 
   const refreshProfile = async () => {

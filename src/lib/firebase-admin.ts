@@ -4,14 +4,21 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
 function getFallbackProjectId(): string | undefined {
-  const candidatePaths = [
+  const candidatePaths: string[] = [
     path.resolve(process.cwd(), 'firebase-applet-config.json'),
-    path.resolve(__dirname, '../../firebase-applet-config.json'),
   ];
+
+  try {
+    if (typeof import.meta !== 'undefined' && import.meta.url) {
+      const currentDir = path.dirname(fileURLToPath(import.meta.url));
+      candidatePaths.push(
+        path.resolve(currentDir, '../../firebase-applet-config.json')
+      );
+    }
+  } catch {
+    // Ignore when import.meta.url is unavailable in bundled CJS runtimes
+  }
 
   for (const configPath of candidatePaths) {
     try {

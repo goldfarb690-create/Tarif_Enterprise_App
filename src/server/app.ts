@@ -1,4 +1,8 @@
-import express from 'express';
+import express, {
+  type NextFunction,
+  type Request,
+  type Response,
+} from 'express';
 import { erpRouter } from './erp-routes.ts';
 
 export function createApiApp() {
@@ -11,6 +15,17 @@ export function createApiApp() {
   });
 
   app.use('/api', erpRouter);
+
+  app.use(
+    (err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+      console.error('Unhandled API error:', err);
+      if (res.headersSent) return;
+      res.status(500).json({
+        error:
+          'সার্ভারে অপ্রত্যাশিত সমস্যা হয়েছে। Vercel deployment logs ও DATABASE_URL যাচাই করুন।',
+      });
+    }
+  );
 
   return app;
 }
